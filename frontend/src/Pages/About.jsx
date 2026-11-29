@@ -8,7 +8,7 @@ const About = () => {
   const[isContactFormOpen, setIsContactFormOpen] = useState(false);
 
 
-  {/*Making a comment*/} 
+
 
 
    return (
