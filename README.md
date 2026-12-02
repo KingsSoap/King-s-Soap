@@ -101,10 +101,11 @@ There are many Playwright tests that are included in the repo. They are located 
  npx playwright test tests/about.spec.js\
  npx playwright show-report
 
-Sometimes a test will fail, and that is usually okay. Try testing it by itself, individually with something like this:\
-npx playwright test tests/about.spec.js --grep "AB006" <br> <br>
 To test with just chrome add "--project=chromium" to the end of the command, for example:\
-npx playwright test home.spec.js --project=chromium
+npx playwright test home.spec.js --project=chromium <br> <br>
+
+Sometimes a test will fail, and that is usually okay. Try testing it by itself, individually with something like this:\
+npx playwright test tests/about.spec.js --grep "AB006"
 
 ###### Note: AB006 is just the name of the specific test.
 
