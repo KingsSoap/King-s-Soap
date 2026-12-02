@@ -102,7 +102,8 @@ There are many Playwright tests that are included in the repo. They are located 
  npx playwright show-report
 
 Sometimes a test will fail, and that is usually okay. Try testing it by itself, individually with something like this:\
-npx playwright test tests/about.spec.js --grep "AB006" ###### AB006 is just the name of the test.
+npx playwright test tests/about.spec.js --grep "AB006" 
+###### Note: AB006 is just the name of the test.
 
 ## Deployment
 Placeholder to be done in the Fall for CSC 191.
