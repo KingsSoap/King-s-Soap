@@ -85,7 +85,24 @@ code blocks for commands
 <img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/erd.png">
 
 ## Testing
-Placeholder to be done in the Fall for CSC 191.
+
+#### How to install and test with Playwright:
+1. Go into the frontend:\
+ cd frontend
+2. Install Playwright with the following Command\
+ npm install --save-dev @playwright/test
+3. Install the three browsers with following command:\
+ npm playwright install
+4. Example home page test with the following commands:\
+ npx playwright test tests/home.spec.js
+ npx playwright show-report
+5. Example about page test with following commands:\
+ npx playwright test tests/about.spec.js
+ npx playwright show-report
+
+###### Sometimes a test will fail, and that is usually okay. Try testing it by itself, individually with something like this:
+npx playwright test tests/about.spec.js --grep "AB006"
+AB006 is just the name of the test.
 
 ## Deployment
 Placeholder to be done in the Fall for CSC 191.
