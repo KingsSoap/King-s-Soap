@@ -95,10 +95,10 @@ There are many Playwright tests that are included in the repo. They are located 
 3. Install the three browsers with following command:\
  npm playwright install
 4. Example home page test with the following commands:\
- npx playwright test tests/home.spec.js
+ npx playwright test tests/home.spec.js\
  npx playwright show-report
 5. Example about page test with following commands:\
- npx playwright test tests/about.spec.js
+ npx playwright test tests/about.spec.js\
  npx playwright show-report
 
 Sometimes a test will fail, and that is usually okay. Try testing it by itself, individually with something like this:\
