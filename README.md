@@ -111,11 +111,6 @@ Placeholder to be done in the Fall for CSC 191.
 ## Developer Instructions
 Placeholder to be done in the Fall for CSC 191.
 
-## Timeline
-Sprint 5 (31 August - 13 September) - Admin dashboard fully completed <br> <br>
-Sprint 6 (14 September - 27 September) - Shop Functionality Implemented <br> <br>
-Sprint 7 (28 September - 11 October) - Website running on the web <br> <br>
-Sprint 8 (12 October - 25 October) - Project ready for deployment
 
 ## Help
 
