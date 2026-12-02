@@ -85,6 +85,7 @@ code blocks for commands
 <img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/erd.png">
 
 ## Testing
+There are many Playwright tests that are included in the repo. They are located in frontend/tests
 
 #### How to install and test with Playwright:
 1. Go into the frontend:\
