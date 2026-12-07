@@ -16,50 +16,193 @@ The client needs a fully functioning website for their company, King’s Soap. T
 
 ### Dependencies
 
-* VS Code, Node.js, NPM, React, vite, tailwind css, supabase-js(Or whatever server you will use)
-* We have been fine running the project on both MacOS and Windows.
+The following software is required to run the King's Soap application locally:
 
-### Installing for use in VS Code
+- Visual Studio Code (recommended)
+- Node.js and npm
+- Git
+- Stripe CLI (required for local payment and webhook testing)
 
-#### 1: Install Node.js
-1. Open PowerShell or Command Prompt
-2. Go to where they want the project\
-Example: cd C:\
-3. Clone the repo:\
-git clone https://github.com/SteveNavarr0/King-s-Soap.git
-4. Go into the project:\
-cd King-s-Soap
-5. Go into the frontend:\
-cd frontend
-6. Install the React app dependencies:\
-npm install
+The application uses React, Vite, Tailwind CSS, Node.js, Express, and Supabase. Additional project dependencies are automatically installed using npm.
 
-#### 2: Install tailwind css:
-1. In terminal:\
-cd frontend
-2. Install and connect to vite:\
-npm install -D tailwindcss @tailwindcss/vite
+The application has been developed and tested on both macOS and Windows.
 
-#### 3: Install Supabase and add your API keys:
-1. In terminal: cd frontend
-2. Install and connect to vite:\
-npm install @supabase/supabase-js 
-3. Add API keys to your personal .env folder (in frontend):
-    * VITE_SUPABASE_URL=URL_HERE
-    * VITE_SUPABASE_ANON_KEY=KEY_HERE
+### Installing for Use in VS Code
 
-### Executing program
+#### 1. Clone the Repository
 
-#### 1: Steps to run the project in localhost
-1. Go into the project:\
- cd King-s-Soap
-2. Go into the frontend:\
- cd frontend
-3. Run the React app:\
- npm run dev
-4. Open the site:
-Open the URL shown in the terminal, usually:
-http://localhost:5173/
+1. Open a terminal, PowerShell, or Command Prompt.
+2. Navigate to the directory where you would like to store the project.
+3. Clone the repository:
+
+   ```
+   git clone https://github.com/SteveNavarr0/King-s-Soap.git
+   ```
+
+4. Navigate into the project directory:
+
+   ```
+   cd King-s-Soap
+   ```
+
+#### 2. Install Frontend Dependencies
+
+1. Navigate to the frontend directory:
+
+   ```
+   cd frontend
+   ```
+
+2. Install the required dependencies:
+
+   ```
+   npm ci
+   ```
+
+This installs React, Vite, Tailwind CSS, Supabase, and all other required frontend packages.
+
+#### 3. Install Backend Dependencies
+
+1. Navigate to the backend directory:
+
+   ```
+   cd ../backend
+   ```
+
+2. Install the required dependencies:
+
+   ```
+   npm ci
+   ```
+
+This installs Express, Stripe, EasyPost, and all other required backend packages.
+
+#### 4. Configure Frontend Environment Variables
+
+Create a file named `.env` inside the `frontend` directory and add the following variables:
+
+```
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_API_URL=http://localhost:3000
+```
+
+#### 5. Configure Backend Environment Variables
+
+Create a file named `.env` inside the `backend` directory and add the following variables:
+
+```
+PORT=3000
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+SUPABASE_ANON_KEY=your_supabase_anon_key
+BREVO_API_KEY=your_brevo_api_key
+BREVO_SENDER_EMAIL=your_verified_sender_email
+STRIPE_SECRET_KEY=your_stripe_test_secret_key
+STRIPE_WEBHOOK_SECRET=your_stripe_webhook_signing_secret
+EASYPOST_API_KEY=your_easypost_test_api_key
+CLIENT_URL=http://localhost:5173
+```
+
+Obtain the necessary credentials from the project owner or the corresponding service dashboards.
+
+**Note:** Environment files contain sensitive credentials and must not be committed to GitHub. Use Stripe and EasyPost test credentials when developing and testing the application locally.
+
+### Executing Program
+
+#### 1. Start the Frontend
+
+1. Open a terminal in the project directory.
+2. Navigate to the frontend directory:
+
+   ```
+   cd frontend
+   ```
+
+3. Start the React application:
+
+   ```
+   npm run dev
+   ```
+
+4. Open the URL displayed in the terminal, typically:
+
+   http://localhost:5173/
+
+#### 2. Start the Backend
+
+1. Open a separate terminal in the project directory.
+2. Navigate to the backend directory:
+
+   ```
+   cd backend
+   ```
+
+3. Start the Express server:
+
+   ```
+   npm start
+   ```
+
+The backend will be accessible at http://localhost:3000/.
+
+Both the frontend and backend servers must remain running while testing the complete application locally.
+
+#### 3. Configure Stripe Webhook Forwarding
+
+Stripe webhook forwarding is required to test the complete checkout and order-processing workflow locally.
+
+1. Install the Stripe CLI by following the official installation instructions:
+
+   https://docs.stripe.com/stripe-cli
+
+2. Authenticate with Stripe:
+
+   ```
+   stripe login
+   ```
+
+3. Open a separate terminal and run:
+
+   ```
+   stripe listen --forward-to localhost:3000/api/stripe/webhook
+   ```
+
+4. Copy the webhook signing secret provided by the Stripe CLI into the backend `.env` file:
+
+   ```
+   STRIPE_WEBHOOK_SECRET=whsec_your_signing_secret
+   ```
+
+5. Restart the backend server to apply the updated environment variable.
+
+Keep the Stripe CLI listener running while testing checkout.
+
+#### 4. Test Stripe Checkout
+
+When redirected to the Stripe Checkout page in the sandbox environment, use the following test payment information:
+
+| Field | Test Value |
+|---|---|
+| Card Number | 4242 4242 4242 4242 |
+| Expiration Date | Any valid future date |
+| CVC/CVV | Any three digits |
+| Billing ZIP Code | Any valid five-digit ZIP code |
+| Shipping Address | A valid US test address |
+
+After successfully completing checkout:
+
+- The customer should be redirected to the Payment Successful page.
+- The order should be recorded in Supabase with an `on_hold` status.
+- Product inventory should be updated.
+- The customer should receive an order confirmation email.
+- The administrator should be able to accept or decline the order.
+
+Payment authorization is held until the administrator accepts or declines the order.
+
+**Do not use real credit card information when testing in Stripe's sandbox environment.**
+
+For production deployment, hosting configuration, and additional maintenance procedures, refer to the King's Soap Maintenance Manual.
 
 <!--
 ```
