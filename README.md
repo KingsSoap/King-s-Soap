@@ -128,7 +128,7 @@ Placeholder to be done in the Fall for CSC 191.
 
 If you encounter issues while running or maintaining the King's Soap application, refer to the following troubleshooting guidelines.
 
-####Application Fails to Start
+###Application Fails to Start
 
 Verify that Node.js and npm are installed.
 
@@ -138,7 +138,7 @@ Ensure all required environment variables are configured in their respective .en
 
 Verify that the frontend and backend servers are running when testing locally.
 
-####Website or Backend Is Unresponsive
+###Website or Backend Is Unresponsive
 
 Check the deployment status in Netlify and Render.
 
@@ -148,7 +148,7 @@ If necessary, restart the Render web service.
 
 Review deployment and server logs to identify potential errors.
 
-####Checkout or Order Processing Fails
+###Checkout or Order Processing Fails
 
 Verify that the Express backend is running and accessible.
 
@@ -158,7 +158,7 @@ When testing locally, ensure Stripe CLI webhook forwarding is active.
 
 Verify that the frontend and backend are configured with the correct URLs.
 
-####Order Confirmation Emails Are Not Received
+###Order Confirmation Emails Are Not Received
 
 Verify that Stripe webhook events are being delivered successfully.
 
@@ -166,7 +166,7 @@ Check the Brevo API key and sender email configuration.
 
 Review the backend logs and Brevo email activity for delivery errors.
 
-####Authentication or Administrator Access Issues
+###Authentication or Administrator Access Issues
 
 Log out and log back in to refresh the authentication session.
 
@@ -174,11 +174,11 @@ Verify that the account has the appropriate administrator permissions.
 
 Ensure the Supabase authentication service is accessible.
 
-####Too Many Requests (HTTP 429)
+###Too Many Requests (HTTP 429)
 
 The application implements API rate limiting to prevent excessive requests and spam. If this error occurs, wait for the rate-limit window to reset before attempting the action again.
 
-####Changes Are Not Reflected on the Live Website
+###Changes Are Not Reflected on the Live Website
 
 Verify that the latest changes have been pushed and merged into the main branch.
 
