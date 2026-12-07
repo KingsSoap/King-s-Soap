@@ -441,10 +441,20 @@ Contributors names with links to their github accounts
 
 ## Version History
 
-* 0.2 Semester 2 - Fall 2026 (Current)
-    * Deployment Release
-* 0.1 Semester 1 - Spring 2026
-    * Initial Release
+- **1.0 — Semester 2, Fall 2026 (Current)**
+  - Final deployment release
+  - Completed customer-facing website and administrator portal
+  - Integrated Stripe payment processing, EasyPost shipping, and Brevo email services
+  - Implemented security enhancements and access controls
+  - Completed functional and automated testing
+  - Deployed frontend through Netlify and backend through Render
+  - Completed user and maintenance documentation
+
+- **0.1 — Semester 1, Spring 2026**
+  - Initial development release
+  - Established application architecture and project structure
+  - Developed initial user interface and core functionality
+  - Established Supabase database integration
 
 ## License
 
