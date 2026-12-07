@@ -131,7 +131,7 @@ Placeholder to be done in the Fall for CSC 191.
 
 If you encounter issues while running or maintaining the King's Soap application, refer to the following troubleshooting guidelines.
 
-###Application Fails to Start
+### Application Fails to Start
 
 Verify that Node.js and npm are installed.
 
