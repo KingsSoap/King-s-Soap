@@ -236,6 +236,7 @@ About Page:
 ER Diagram:
 
 <img width="456" height="415" alt="image" src="https://github.com/user-attachments/assets/8eeae4fa-6d3a-47e7-9b55-1c31e093cdd4" />
+
 Database Schema:
 
 <img width="2270" height="1060" alt="image" src="https://github.com/user-attachments/assets/81cb4cb8-a52c-494a-a0a5-8c8cec4fd44d" />
