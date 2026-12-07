@@ -150,8 +150,8 @@ Contributors names with links to their github accounts
 
 ## Version History
 
-* 0.2 Semester 2 - Fall 2026 (upcoming)
-    * Comming near the end of the year!
+* 0.2 Semester 2 - Fall 2026 (Current)
+    * Deployment Release
 * 0.1 Semester 1 - Spring 2026
     * Initial Release
 
@@ -159,7 +159,7 @@ Contributors names with links to their github accounts
 
 <!-- This project is licensed under the [NAME HERE] License - see the LICENSE.md file for details -->
 
-Colin Nugent, Imran Ahmad, Steve Navarro, Glory King, Harkeerat Uppal, and Ryland Porter maintain nominal ownership of the software, and the Product Owner will receive all specified documentation along with the software, including both source and executable code. Also, the CSUS Computer Science Department reserves the right to use the documentation and product as examples of student work.
+Imran Ahmad, Glory King, Steve Navarro, Colin Nugent, Ryland Porter, and Harkeerat Uppal maintain nominal ownership of the software, and the Product Owner will receive all specified documentation along with the software, including both source and executable code. Also, the CSUS Computer Science Department reserves the right to use the documentation and product as examples of student work.
 
 The resulting software requires a running server to be utilized. 
 
