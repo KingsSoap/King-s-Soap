@@ -72,17 +72,18 @@ code blocks for commands
 
 ## Creative Images
 <img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Product%20Images/images/What%20a%20Man/What%20a%20Man2.png">
-<img src ="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Product%20Images/images/Lavender%20Bloom%20&%20Soothing%20Sandalwood/Lavender%20Bloom%20&%20Soothing%20Sandalwood.png">
+<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Product%20Images/images/Lavender%20Bloom%20&%20Soothing%20Sandalwood/Lavender%20Bloom%20&%20Soothing%20Sandalwood.png">
 
 ## Product Images
-<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/localhost_5173_.png">
-<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/localhost_5173_shop.png">
-<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/localhost_5173_shop%20(2).png">
-<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/localhost_5173_shop%20(1).png">
+<img width="2880" height="5740" alt="image" src="https://github.com/user-attachments/assets/86c368f7-ec42-4211-a58e-64001ca7f380" />
+<img width="571" height="1306" alt="image" src="https://github.com/user-attachments/assets/30ed834d-d4bf-417a-a7c0-4574400813a0" />
+<img width="2880" height="1760" alt="image" src="https://github.com/user-attachments/assets/dc1df4c6-4f50-41b8-850c-ad037215bfe8" />
+<img width="2880" height="4840" alt="image" src="https://github.com/user-attachments/assets/f76678e8-9612-4505-b5f5-117d54ec2eba" />
 
 
 ## ER Diagram
-<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/erd.png">
+<img width="456" height="415" alt="image" src="https://github.com/user-attachments/assets/8eeae4fa-6d3a-47e7-9b55-1c31e093cdd4" />
+<img width="456" height="415" alt="image" src="https://github.com/user-attachments/assets/b11956bf-e1a9-4dc7-952b-7ee6a91739b0" />
 
 ## Testing
 There are many Playwright tests that are included in the repo. They are located in frontend/tests
