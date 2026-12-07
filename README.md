@@ -202,7 +202,6 @@ Payment authorization is held until the administrator accepts or declines the or
 
 **Do not use real credit card information when testing in Stripe's sandbox environment.**
 
-For production deployment, hosting configuration, and additional maintenance procedures, refer to the King's Soap Maintenance Manual.
 
 <!--
 ```
@@ -267,8 +266,77 @@ npx playwright test tests/about.spec.js --grep "AB006"
 Placeholder to be done in the Fall for CSC 191.
 
 ## Developer Instructions
-Placeholder to be done in the Fall for CSC 191.
+Project Structure
 
+The application is divided into two primary directories:
+
+frontend/ — Contains the React user interface, page components, navigation, styling, and client-side functionality.
+
+backend/ — Contains the Express server, API routes, controllers, middleware, and third-party service integrations.
+
+Application Architecture
+
+React and Vite: Frontend development and application rendering.
+
+Tailwind CSS: Application styling and responsive layouts.
+
+Node.js and Express: Backend API requests and business logic.
+
+Supabase: Database, authentication, file storage, and Edge Functions.
+
+Stripe: Payment processing and checkout.
+
+EasyPost: Shipping label generation and shipment tracking.
+
+Brevo: Transactional emails and customer communications.
+
+Netlify: Frontend hosting.
+
+Render: Backend hosting.
+
+Development Guidelines
+
+Follow the existing project structure and coding conventions when adding or modifying features.
+
+Use reusable React components whenever possible.
+
+Maintain responsive layouts for both desktop and mobile devices.
+
+Use environment variables rather than hardcoding API URLs, credentials, or sensitive configuration values.
+
+Maintain existing authentication, administrator authorization, and Row Level Security protections.
+
+Use Stripe and EasyPost test credentials during development.
+
+Document any changes made directly to the Supabase database, including tables, policies, triggers, and functions.
+
+Version Control
+
+Create or use a development branch when implementing changes.
+
+Pull the latest changes from the main branch before beginning development.
+
+Test changes locally before committing.
+
+Use descriptive commit messages.
+
+Review changes before merging into the main branch.
+
+Never commit .env files, API keys, or other sensitive credentials.
+
+Testing
+
+The application uses Playwright for automated frontend testing and Node.js-based tests for backend functionality.
+
+Developers should test affected features before merging changes, including authentication, product management, checkout, order processing, discount management, and customer communications.
+
+Verify that the frontend builds successfully by running npm run build from the frontend directory.
+
+Deployment
+
+The frontend and backend are hosted through Netlify and Render, respectively. Both services are connected to the GitHub repository and are configured for automatic deployment from the main branch.
+
+After merging changes, verify that the corresponding deployments complete successfully and that the affected features continue to function.
 
 ## Help
 
