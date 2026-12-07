@@ -181,14 +181,6 @@ Ensure the Supabase authentication service is accessible.
 
 The application implements API rate limiting to prevent excessive requests and spam. If this error occurs, wait for the rate-limit window to reset before attempting the action again.
 
-### Changes Are Not Reflected on the Live Website
-
-Verify that the latest changes have been pushed and merged into the main branch.
-
-Check Netlify and Render to ensure the latest deployment completed successfully.
-
-Refresh the browser to clear outdated cached content.
-
 
 ## Authors
 
