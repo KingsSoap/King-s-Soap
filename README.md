@@ -9,7 +9,7 @@ King's Soap is a local, family-owned business founded by Anita King in 2016. Ani
 devoted many hours to refining her soapmaking process and creating a brand that she is passionate and proud of.
 She offers a variety of options including organic and all-natural selections, avoiding harsh chemicals in every bar.​
 
-The client needs a fully functioning website for their company, King’s Soap. The site will feature the company's products, allow purchases, and manage inventory, incorporating payment and shipping APIs.Visitors and admins will have unique login information that is used to sign in and sign out of their accounts. Customers will be able to browse the company's products, make purchases, and view order history, while the admin can access additional features such as editing, updating, and deleting product information.
+The client needs a fully functioning website for their company, King’s Soap. The site will feature the company's products, allow purchases, and manage inventory, incorporating payment and shipping APIs. Visitors and admins will have unique login information that are used to sign in and sign out of their accounts. Customers will be able to browse the company's products, make purchases, and view order history, while the admin can access additional features such as editing, updating, and deleting product information.
 ​
 
 ## Getting Started
