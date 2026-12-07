@@ -262,11 +262,11 @@ npx playwright test tests/about.spec.js --grep "AB006"
 
 ###### Note: AB006 is just the name of the specific test.
 
-### Deployment
+## Deployment
 
 The King's Soap frontend is hosted through Netlify, and the Express backend is hosted through Render. Both services are connected to the GitHub repository and automatically deploy updates when changes are pushed to the `main` branch.
 
-#### Backend Deployment (Render)
+### Backend Deployment (Render)
 
 To manually redeploy the backend:
 
@@ -282,7 +282,7 @@ To add or update environment variables:
 3. Add or modify the necessary variables.
 4. Select **Save, rebuild, and deploy** to apply the changes.
 
-#### Frontend Deployment (Netlify)
+### Frontend Deployment (Netlify)
 
 To manually redeploy the frontend:
 
@@ -294,7 +294,7 @@ To manually redeploy the frontend:
 
 If the deployment fails or the changes are not reflected on the website, select **Retry without cache with latest branch commit** and review the deployment logs.
 
-#### Deployment Verification
+### Deployment Verification
 
 After deploying or redeploying either service, verify that the website is accessible and that the affected features function correctly.
 
