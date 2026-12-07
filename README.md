@@ -222,6 +222,7 @@ Home Page:
 <img width="2880" height="5740" alt="image" src="https://github.com/user-attachments/assets/86c368f7-ec42-4211-a58e-64001ca7f380" />
 
 Shop Page:
+
 <img width="571" height="1306" alt="image" src="https://github.com/user-attachments/assets/30ed834d-d4bf-417a-a7c0-4574400813a0" />
 
 Product Page:
