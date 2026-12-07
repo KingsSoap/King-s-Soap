@@ -212,10 +212,9 @@ code blocks for commands
 
 
 ## Creative Images
+Images of couple products that are offered.
 <img width="1436" height="3109" alt="image" src="https://github.com/user-attachments/assets/66efdd0d-b8c9-4a3d-8d8c-8d7ab0e29266" />
 <img width="1196" height="2587" alt="image" src="https://github.com/user-attachments/assets/cb3e889b-270a-4c74-8a2d-85224ef481a5" />
-Images of couple products that are offered.
-
 
 ## Product Images
 Home Page:
