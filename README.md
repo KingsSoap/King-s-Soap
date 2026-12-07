@@ -72,7 +72,9 @@ code blocks for commands
 
 ## Creative Images
 <img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Product%20Images/images/What%20a%20Man/What%20a%20Man2.png">
-<img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Product%20Images/images/Lavender%20Bloom%20&%20Soothing%20Sandalwood/Lavender%20Bloom%20&%20Soothing%20Sandalwood.png">
+<img width="1196" height="2587" alt="image" src="https://github.com/user-attachments/assets/cb3e889b-270a-4c74-8a2d-85224ef481a5" />
+
+
 
 ## Product Images
 <img width="2880" height="5740" alt="image" src="https://github.com/user-attachments/assets/86c368f7-ec42-4211-a58e-64001ca7f380" />
@@ -83,7 +85,7 @@ code blocks for commands
 
 ## ER Diagram
 <img width="456" height="415" alt="image" src="https://github.com/user-attachments/assets/8eeae4fa-6d3a-47e7-9b55-1c31e093cdd4" />
-<img width="456" height="415" alt="image" src="https://github.com/user-attachments/assets/b11956bf-e1a9-4dc7-952b-7ee6a91739b0" />
+<img width="2270" height="1060" alt="image" src="https://github.com/user-attachments/assets/81cb4cb8-a52c-494a-a0a5-8c8cec4fd44d" />
 
 ## Testing
 There are many Playwright tests that are included in the repo. They are located in frontend/tests
