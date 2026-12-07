@@ -298,8 +298,6 @@ If the deployment fails or the changes are not reflected on the website, select 
 
 After deploying or redeploying either service, verify that the website is accessible and that the affected features function correctly.
 
-For detailed deployment instructions, screenshots, environment variable configuration, and troubleshooting procedures, refer to the King's Soap Maintenance Manual.
-
 
 ## Developer Instructions
 ### Project Structure
