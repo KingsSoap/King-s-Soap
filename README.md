@@ -262,10 +262,43 @@ npx playwright test tests/about.spec.js --grep "AB006"
 
 ###### Note: AB006 is just the name of the specific test.
 
-## Deployment
-The frontend and backend are hosted through Netlify and Render, respectively. Both services are connected to the GitHub repository and are configured for automatic deployment from the main branch.
+### Deployment
 
-After merging changes, verify that the corresponding deployments complete successfully and that the affected features continue to function.
+The King's Soap frontend is hosted through Netlify, and the Express backend is hosted through Render. Both services are connected to the GitHub repository and automatically deploy updates when changes are pushed to the `main` branch.
+
+#### Backend Deployment (Render)
+
+To manually redeploy the backend:
+
+1. Log in to the [Render Dashboard](https://dashboard.render.com/).
+2. Select **My project**, then select the **King-s-Soap** web service.
+3. Select **Manual Deploy → Deploy latest commit**.
+4. Wait for the deployment to complete and verify that the service status is **Live**.
+
+To add or update environment variables:
+
+1. Select **Environment** in the left navigation pane.
+2. Under **Environment Variables**, select **Edit**.
+3. Add or modify the necessary variables.
+4. Select **Save, rebuild, and deploy** to apply the changes.
+
+#### Frontend Deployment (Netlify)
+
+To manually redeploy the frontend:
+
+1. Log in to the [Netlify Dashboard](https://app.netlify.com/).
+2. Select the King's Soap project.
+3. Under **Activity**, select the latest successful deployment.
+4. Select **Options → Retry with latest branch commit**.
+5. Wait for the deployment to complete, then open the website and verify that it functions as intended.
+
+If the deployment fails or the changes are not reflected on the website, select **Retry without cache with latest branch commit** and review the deployment logs.
+
+#### Deployment Verification
+
+After deploying or redeploying either service, verify that the website is accessible and that the affected features function correctly.
+
+For detailed deployment instructions, screenshots, environment variable configuration, and troubleshooting procedures, refer to the King's Soap Maintenance Manual.
 
 
 ## Developer Instructions
