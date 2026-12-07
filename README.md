@@ -85,7 +85,29 @@ code blocks for commands
 <img src="https://efdpbraptsnhkcjealyg.supabase.co/storage/v1/object/public/Read-me%20images/erd.png">
 
 ## Testing
-Placeholder to be done in the Fall for CSC 191.
+There are many Playwright tests that are included in the repo. They are located in frontend/tests
+
+#### How to install and test with Playwright:
+1. Go into the frontend:\
+ cd frontend
+2. Install Playwright with the following Command\
+ npm install --save-dev @playwright/test
+3. Install the three browsers with following command:\
+ npm playwright install
+4. Example home page test with the following commands:\
+ npx playwright test tests/home.spec.js\
+ npx playwright show-report
+5. Example about page test with following commands:\
+ npx playwright test tests/about.spec.js\
+ npx playwright show-report
+
+To test with just chrome add "--project=chromium" to the end of the command, for example:\
+npx playwright test home.spec.js --project=chromium <br>
+
+Sometimes a test will fail, and that is usually okay. Try testing it by itself, individually with something like this:\
+npx playwright test tests/about.spec.js --grep "AB006"
+
+###### Note: AB006 is just the name of the specific test.
 
 ## Deployment
 Placeholder to be done in the Fall for CSC 191.
@@ -93,11 +115,6 @@ Placeholder to be done in the Fall for CSC 191.
 ## Developer Instructions
 Placeholder to be done in the Fall for CSC 191.
 
-## Timeline
-Sprint 5 (31 August - 13 September) - Admin dashboard fully completed <br> <br>
-Sprint 6 (14 September - 27 September) - Shop Functionality Implemented <br> <br>
-Sprint 7 (28 September - 11 October) - Website running on the web <br> <br>
-Sprint 8 (12 October - 25 October) - Project ready for deployment
 
 ## Help
 

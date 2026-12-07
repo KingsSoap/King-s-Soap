@@ -47,7 +47,9 @@ const Cart = ({ restoredBackgroundLocation = null }) => {
 
       const guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
 
-      const response = await fetch("http://localhost:3000/api/checkout/preview-discount", {
+      const response = await fetch(
+      `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/checkout/preview-discount`,
+      {
         method: "POST",
         headers,
         body: JSON.stringify({ 
@@ -104,8 +106,10 @@ const Cart = ({ restoredBackgroundLocation = null }) => {
       }
 
       // FIXED: discountCode is now properly nested inside JSON.stringify
-      const response = await fetch("http://localhost:3000/api/checkout/create-session", {
-        method: "POST",
+      const response = await fetch(
+  `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/checkout/create-session`,
+  {
+    method: "POST",
         headers,
         body: JSON.stringify({
           userId: user?.id || guestId,
