@@ -10,8 +10,7 @@ devoted many hours to refining her soapmaking process and creating a brand that 
 She offers a variety of options including organic and all-natural selections, avoiding harsh chemicals in every bar.​
 
 The client needs a fully functioning website for their company, King’s Soap. The site will feature the company's products, allow purchases, and manage inventory, incorporating payment and shipping APIs.Visitors and admins will have unique login information that is used to sign in and sign out of their accounts. Customers will be able to browse the company's products, make purchases, and view order history, while the admin can access additional features such as editing, updating, and deleting product information.
-
-Check back in with us in December when we plan to launch the new website!​
+​
 
 ## Getting Started
 
@@ -73,18 +72,24 @@ code blocks for commands
 ## Creative Images
 <img width="1436" height="3109" alt="image" src="https://github.com/user-attachments/assets/66efdd0d-b8c9-4a3d-8d8c-8d7ab0e29266" />
 <img width="1196" height="2587" alt="image" src="https://github.com/user-attachments/assets/cb3e889b-270a-4c74-8a2d-85224ef481a5" />
-
+Images of couple products that are offered.
 
 
 ## Product Images
+Home Page:
 <img width="2880" height="5740" alt="image" src="https://github.com/user-attachments/assets/86c368f7-ec42-4211-a58e-64001ca7f380" />
+Shop Page:
 <img width="571" height="1306" alt="image" src="https://github.com/user-attachments/assets/30ed834d-d4bf-417a-a7c0-4574400813a0" />
+Product Page:
 <img width="2880" height="1760" alt="image" src="https://github.com/user-attachments/assets/dc1df4c6-4f50-41b8-850c-ad037215bfe8" />
+About Page:
 <img width="2880" height="4840" alt="image" src="https://github.com/user-attachments/assets/f76678e8-9612-4505-b5f5-117d54ec2eba" />
 
 
 ## ER Diagram
+ER Diagram:
 <img width="456" height="415" alt="image" src="https://github.com/user-attachments/assets/8eeae4fa-6d3a-47e7-9b55-1c31e093cdd4" />
+Database Schema:
 <img width="2270" height="1060" alt="image" src="https://github.com/user-attachments/assets/81cb4cb8-a52c-494a-a0a5-8c8cec4fd44d" />
 
 ## Testing
