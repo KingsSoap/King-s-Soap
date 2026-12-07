@@ -263,10 +263,13 @@ npx playwright test tests/about.spec.js --grep "AB006"
 ###### Note: AB006 is just the name of the specific test.
 
 ## Deployment
-Placeholder to be done in the Fall for CSC 191.
+The frontend and backend are hosted through Netlify and Render, respectively. Both services are connected to the GitHub repository and are configured for automatic deployment from the main branch.
+
+After merging changes, verify that the corresponding deployments complete successfully and that the affected features continue to function.
+
 
 ## Developer Instructions
-Project Structure
+### Project Structure
 
 The application is divided into two primary directories:
 
@@ -274,7 +277,7 @@ frontend/ — Contains the React user interface, page components, navigation, st
 
 backend/ — Contains the Express server, API routes, controllers, middleware, and third-party service integrations.
 
-Application Architecture
+### Application Architecture
 
 React and Vite: Frontend development and application rendering.
 
@@ -294,7 +297,7 @@ Netlify: Frontend hosting.
 
 Render: Backend hosting.
 
-Development Guidelines
+### Development Guidelines
 
 Follow the existing project structure and coding conventions when adding or modifying features.
 
@@ -310,7 +313,7 @@ Use Stripe and EasyPost test credentials during development.
 
 Document any changes made directly to the Supabase database, including tables, policies, triggers, and functions.
 
-Version Control
+### Version Control
 
 Create or use a development branch when implementing changes.
 
@@ -324,7 +327,7 @@ Review changes before merging into the main branch.
 
 Never commit .env files, API keys, or other sensitive credentials.
 
-Testing
+### Testing
 
 The application uses Playwright for automated frontend testing and Node.js-based tests for backend functionality.
 
@@ -332,11 +335,6 @@ Developers should test affected features before merging changes, including authe
 
 Verify that the frontend builds successfully by running npm run build from the frontend directory.
 
-Deployment
-
-The frontend and backend are hosted through Netlify and Render, respectively. Both services are connected to the GitHub repository and are configured for automatic deployment from the main branch.
-
-After merging changes, verify that the corresponding deployments complete successfully and that the affected features continue to function.
 
 ## Help
 
