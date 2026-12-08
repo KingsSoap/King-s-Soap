@@ -18,13 +18,13 @@ const generateCancellationToken = () => {
 };
 
 const SENDER_ADDRESS = {
-  street1: "2294 66th Avenue",
-  city: "Sacramento",
-  state: "CA",
-  zip: "95822",
+  street1: process.env.SENDER_STREET,
+  city: process.env.SENDER_CITY,
+  state: process.env.SENDER_STATE,
+  zip: process.env.SENDER_ZIP,
   country: "US",
   company: "King's Soap",
-  phone: "(916) 640-6007"
+  phone: process.env.SENDER_PHONE
 };
 
 /**
