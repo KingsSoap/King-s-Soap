@@ -2,18 +2,16 @@ import { test, expect } from "@playwright/test";
 
 // ============================================================
 // LOGIN PAGE END-TO-END
-// Covers: credential login to the account page, the forgot
-// password and create account links, the site navigation bar,
-// and the footer contact information.
+// Covers: successful and unsuccessful login, the forgot password
+// and create account links, navigation, and footer contact information.
 //
 // Credentials: set PW_USER_EMAIL and PW_USER_PASSWORD for a
-// regular test user. Falls back to ADMIN_EMAIL / ADMIN_PASSWORD
-// from .env.test when those are not set.
+// regular test user in the environment or frontend/.env.
 // ============================================================
 
 const BASE_URL = process.env.PW_BASE_URL || "http://localhost:5173";
-const EMAIL = process.env.PW_USER_EMAIL || process.env.ADMIN_EMAIL;
-const PASSWORD = process.env.PW_USER_PASSWORD || process.env.ADMIN_PASSWORD;
+const EMAIL = process.env.PW_USER_EMAIL;
+const PASSWORD = process.env.PW_USER_PASSWORD;
 
 test.use({
   baseURL: BASE_URL,
@@ -23,6 +21,7 @@ test.use({
     width: 1440,
     height: 900,
   },
+  storageState: { cookies: [], origins: [] },
 });
 
 // Identify the Supabase password-login response.
@@ -41,11 +40,11 @@ test.describe("King's Soap - Login Page", () => {
     await page.goto("/login");
   });
 
-  // LOGIN-001: Email & Password Login to Account Page
-  test("LOGIN-001: User enters email and password and proceeds to the account page", async ({ page }) => {
+  // LOGIN-001: Regular user login
+  test("LOGIN-001: Regular user logs in and is redirected to the home page", async ({ page }) => {
     test.skip(
       !EMAIL || !PASSWORD,
-      "Set PW_USER_EMAIL/PW_USER_PASSWORD or ADMIN_EMAIL/ADMIN_PASSWORD to run the login test."
+      "Set PW_USER_EMAIL and PW_USER_PASSWORD to run the login test."
     );
 
     await page
@@ -68,30 +67,49 @@ test.describe("King's Soap - Login Page", () => {
       `Login returned HTTP ${response.status()}`
     ).toBe(true);
 
-    // Successful login leaves the login page
-    // (admins land on /Admin, customers on /).
-    await expect(page).not.toHaveURL(/\/login\/?$/i, {
+    const body = await response.json();
+    expect(body.user.app_metadata?.role).not.toBe("admin");
+
+    await expect(page).toHaveURL(new URL("/", BASE_URL).href, {
       timeout: 15_000,
     });
 
-    // The account page is protected and only reachable while authenticated.
-    await page.goto("/userAccount");
-
     await expect(
-      page.getByRole("heading", { name: /hello,/i })
+      page.getByRole("button", { name: "Account menu", exact: true })
     ).toBeVisible();
+  });
 
-    await expect(
-      page.getByRole("button", { name: "Change Password", exact: true })
-    ).toBeVisible();
+  test("LOGIN-006: Invalid credentials show an error and stay on the login page", async ({ page }) => {
+    await page.route("**/auth/v1/token**", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (request.method() !== "POST" || url.searchParams.get("grant_type") !== "password") {
+        await route.continue();
+        return;
+      }
 
-    await expect(
-      page.getByRole("button", { name: "Change Address", exact: true })
-    ).toBeVisible();
+      await route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "invalid_credentials",
+          message: "Invalid login credentials",
+        }),
+      });
+    });
 
-    await expect(
-      page.getByRole("button", { name: "Log Out", exact: true })
-    ).toBeVisible();
+    await page.getByPlaceholder("Email Address", { exact: true }).fill("invalid@example.com");
+    await page.getByPlaceholder("Password", { exact: true }).fill("incorrect-password");
+
+    const [response] = await Promise.all([
+      page.waitForResponse(isLoginResponse),
+      page.getByRole("button", { name: "Log In", exact: true }).click(),
+    ]);
+
+    expect(response.status()).toBe(400);
+    await expect(page.getByText("Invalid login credentials", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/login\/?$/i);
+    await expect(page.getByRole("button", { name: "Account menu", exact: true })).toHaveCount(0);
   });
 
   // LOGIN-002: Forgot Password Navigation
@@ -150,7 +168,7 @@ test.describe("King's Soap - Login Page", () => {
   });
 
   // LOGIN-005: Footer Contact Information
-  test("LOGIN-005: Footer features contact information", async ({ page }) => {
+  test("LOGIN-005: Footer features contact information", async ({ page, context }) => {
     const footer = page.locator("footer");
 
     await expect(footer).toBeVisible();
@@ -160,25 +178,30 @@ test.describe("King's Soap - Login Page", () => {
       footer.getByRole("heading", { name: "Contact Us", exact: true })
     ).toBeVisible();
 
-    // Verify the Google Maps location link
-    const mapsLink = footer.locator(
-      'a[href="https://maps.google.com/maps?q=Sacramento+CA"]'
-    );
+    for (const url of [
+      "https://maps.google.com/maps?q=Sacramento+CA",
+      "https://instagram.com/kingssoap",
+    ]) {
+      await context.route(url, (route) =>
+        route.fulfill({ status: 200, contentType: "text/html", body: "" })
+      );
+      const link = footer.locator(`a[href="${url}"]`);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("target", "_blank");
+      const [popup] = await Promise.all([
+        page.waitForEvent("popup"),
+        link.click(),
+      ]);
+      await expect(popup).toHaveURL(url);
+      await popup.close();
+    }
 
-    await expect(mapsLink).toBeVisible();
-    await expect(mapsLink).toHaveAttribute("target", "_blank");
-
-    // Verify the Instagram link
-    const instagramLink = footer.locator(
-      'a[href="https://instagram.com/kingssoap"]'
-    );
-
-    await expect(instagramLink).toBeVisible();
-    await expect(instagramLink).toHaveAttribute("target", "_blank");
-
-    // Verify the contact form (email) button
-    await expect(
-      footer.getByRole("button", { name: "Open contact form", exact: true })
-    ).toBeVisible();
+    const sendButton = footer.getByRole("button", { name: "Send Message", exact: true });
+    await expect(sendButton).toHaveCount(0);
+    await footer.getByRole("button", { name: "Open contact form", exact: true }).click();
+    await expect(sendButton).toBeVisible();
+    await expect(footer.getByPlaceholder("Enter your message")).toBeVisible();
+    await footer.getByRole("button", { name: "×", exact: true }).click();
+    await expect(sendButton).toHaveCount(0);
   });
 });
