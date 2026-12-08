@@ -172,7 +172,7 @@ function AdminOrderDetails() {
 
     if (
       isApprovalAction &&
-      order.status !== "on_hold"
+      !["on_hold", "paid"].includes(order.status)
     ) {
       setError(
         "This order is no longer awaiting approval."
@@ -615,8 +615,8 @@ function AdminOrderDetails() {
             </div>
           </div>
 
-          {/* Approval controls for on_hold orders */}
-          {order.status === "on_hold" && (
+          {/* Approval controls for on_hold and paid orders */}
+          {["on_hold", "paid"].includes(order.status) && (
             <div className="mt-8 border-t border-white/20 pt-6">
               <h2 className="font-serif text-2xl italic">
                 Review Order
@@ -639,10 +639,12 @@ function AdminOrderDetails() {
                   disabled={
                     updatingStatus
                   }
-                  className="rounded-lg bg-[#8B6B4A] px-6 py-3 font-serif text-white transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-[#8B6B4A] px-6 py-3 font-serif text-white transition hover:scale-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {updatingStatus
-                    ? "Updating..."
+                {updatingStatus
+                  ? "Updating..."
+                  : order.status === "paid"
+                    ? "Retry Order Processing"
                     : "Accept Order"}
                 </button>
 
@@ -650,18 +652,17 @@ function AdminOrderDetails() {
                 <button
                   type="button"
                   onClick={() =>
-                    handleOrderAction(
-                      "decline"
-                    )
+                    handleOrderAction("decline")
                   }
-                  disabled={
-                    updatingStatus
-                  }
-                  className="rounded-lg border border-red-300 bg-red-900/30 px-6 py-3 font-serif text-white transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={updatingStatus}
+                  className="rounded-lg border border-red-300 bg-red-900 px-6 py-3 font-serif text-white transition hover:scale-105 hover:bg-red-900/80 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  
                   {updatingStatus
                     ? "Updating..."
-                    : "Deny Order"}
+                    : order.status === "paid"
+                      ? "Cancel and Refund"
+                      : "Deny Order"}
                 </button>
               </div>
             </div>
@@ -690,7 +691,7 @@ function AdminOrderDetails() {
                   disabled={
                     updatingStatus
                   }
-                  className="rounded-lg border border-white/40 bg-[#8B6B4A] px-4 py-3 text-white outline-none disabled:opacity-50"
+                  className="rounded-lg border border-white/40 bg-[#8B6B4A] px-4 py-3 text-white outline-none cursor-pointer disabled:opacity-50"
                 >
                   <option value="">
                     Select status
@@ -724,7 +725,7 @@ function AdminOrderDetails() {
                     updatingStatus ||
                     !selectedStatus
                   }
-                  className="rounded-lg bg-[#8B6B4A] px-6 py-3 font-serif text-white transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-[#8B6B4A] px-6 py-3 font-serif text-white transition hover:scale-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {updatingStatus
                     ? "Updating..."

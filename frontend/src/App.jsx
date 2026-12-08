@@ -130,7 +130,7 @@ function PageLayout({ children }) {
         </>
       )}
 
-      <div className="relative z-10 flex flex-1 flex-col">
+      <div className="relative flex flex-1 flex-col">
         {children}
       </div>
     </div>

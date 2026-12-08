@@ -224,15 +224,31 @@ const AdminUpdateProduct = ({
         "displayOrders",
         JSON.stringify(newImageOrders) //Convert array to JSON string
       );
-      //Send to backend
+      
+      
+      // Get the current administrator's session
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      // Make sure the administrator is authenticated
+      if (sessionError || !session?.access_token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
+
+      // Send images to backend with administrator authentication
       const imageResponse = await fetch(
-      `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/products/${id}/images`,
-      {
+        `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/products/${id}/images`,
+        {
           method: "POST",
-          body: imageFormData, //Send body with all selected image files
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: imageFormData,
         }
       );
-
       const imageResult = await imageResponse.json(); //Convert backend response to Javascript object
 
        if (!imageResponse.ok) {
@@ -300,11 +316,26 @@ const AdminUpdateProduct = ({
       return;
     }
 
-    //Ask the backend to delete the image
+    // Get the current administrator's session
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    // Make sure the administrator is authenticated
+    if (sessionError || !session?.access_token) {
+      setError("Your session has expired. Please sign in again.");
+      return;
+    }
+
+    // Ask the backend to delete the image
     const deleteResponse = await fetch(
-    `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/products/${id}/images/${imageToDelete.id}`,
-    {
+      `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/products/${id}/images/${imageToDelete.id}`,
+      {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
       }
     );
 

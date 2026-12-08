@@ -211,7 +211,7 @@ const Cart = ({ restoredBackgroundLocation = null }) => {
             Estimated Total: ${(appliedDiscount?.estimatedTotal ?? total).toFixed(2)}
           </h2>
 
-          <p className="mt-1 text-xs sm:text-sm text-gray-600">
+          <p className="mt-1 text-xs sm:text-sm text-center text-gray-600">
             Shipping and taxes calculated at checkout
           </p>
 
@@ -287,6 +287,15 @@ const Cart = ({ restoredBackgroundLocation = null }) => {
           >
             {submittingType === "pickup" ? "Processing..." : "Local Pickup Checkout"}
           </button>
+
+          <div className="mt-6 w-5/6">
+          <label htmlFor="discount-code" className="block font-serif text-base text-white">
+              Return Policy: 
+              <br />
+              All sales are final. Due to the personal-care nature of our products, we do not accept returns. If you have a concern with your order, please contact us directly or request a cancellation.
+            </label>
+            </div>
+
         </div>
       </div>
     </div>
