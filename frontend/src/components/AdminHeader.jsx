@@ -189,9 +189,11 @@ function AdminHeader() {
                                     to={to}
                                     end={to === "/admin"}
                                     onClick={() => setIsMenuOpen(false)}
-                                     className={({ isActive }) =>
+                                    className={({ isActive }) =>
                                         `relative inline-block transition duration-200 hover:scale-105 ${
-                                            isActive ? "text-[#8B6B4A]" : ""
+                                            (isActive || (label === "Products" && window.location.pathname.toLowerCase() === "/admin"))
+                                            ? "text-[#8B6B4A]"
+                                            : ""
                                         }`
                                     }
                                 >

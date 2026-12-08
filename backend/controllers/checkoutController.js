@@ -111,6 +111,7 @@ export const validateAndFormatCartItems = (cartItems) => {
     return {
       price_data: {
         currency: "usd",
+        tax_behavior: "exclusive",
         unit_amount: Math.round(Number(product.price) * 100),
         product_data: {
           name: product.name,
@@ -367,6 +368,20 @@ export const createCheckoutSession = async (req, res) => {
     
     const isPickup = checkoutType === "pickup" || checkoutType === "local_pickup";
 
+
+    // Ensure the local pickup tax rate is configured
+    if (
+      isPickup &&
+      !process.env.STRIPE_PICKUP_TAX_RATE_ID?.startsWith("txr_")
+    ) {
+      console.error("Local pickup tax rate is missing or invalid.");
+
+      return res.status(500).json({
+        success: false,
+        message: "Local pickup checkout is temporarily unavailable.",
+      });
+    }
+
     // Allow checkout if we have either a logged-in user ID OR guest items from localStorage
     if (!userId && (!guestItems || guestItems.length === 0)) {
       return res.status(400).json({
@@ -506,7 +521,15 @@ export const createCheckoutSession = async (req, res) => {
 
     const sessionConfig = {
       payment_method_types: ["card"],
-      line_items: result.lineItems,
+      automatic_tax: {
+        enabled: !isPickup,
+      },
+      line_items: isPickup
+        ? result.lineItems.map((item) => ({
+            ...item,
+            tax_rates: [process.env.STRIPE_PICKUP_TAX_RATE_ID],
+          }))
+        : result.lineItems,
       ...(discount && {
         discounts: [{ promotion_code: discount.stripe_promotion_code_id }],
       }),
@@ -528,6 +551,8 @@ export const createCheckoutSession = async (req, res) => {
               {
                 shipping_rate_data: {
                   type: "fixed_amount",
+                  tax_behavior: "exclusive",
+                  tax_code: "txcd_92010001",
                   fixed_amount: {
                     amount: 700,
                     currency: "usd",
@@ -623,10 +648,19 @@ export const acceptOrder = async (req, res) => {
     }
 
     // 2. Validate order status
-    if (!["on_hold", "cancel_requested"].includes(order.status)) {
+    if (!["on_hold", "cancel_requested", "paid"].includes(order.status)) {
       return res.status(400).json({
         success: false,
-        message: `Order cannot be accepted because it has status '${order.status}'. Only 'on_hold' or 'cancel_requested' orders can be accepted.`,
+        message: `Order cannot be accepted because it has status '${order.status}'. Only 'on_hold', 'cancel_requested', or 'paid' orders can be accepted.`,
+      });
+    }
+
+
+    // Require a Stripe payment intent before accepting an order
+    if (!order.stripe_payment_intent_id) {
+      return res.status(400).json({
+        success: false,
+        message: "This order does not have a valid payment reference.",
       });
     }
 
@@ -635,8 +669,18 @@ export const acceptOrder = async (req, res) => {
       try {
         const paymentIntent = await stripe.paymentIntents.retrieve(order.stripe_payment_intent_id);
         if (paymentIntent.status === "requires_capture") {
-          await stripe.paymentIntents.capture(order.stripe_payment_intent_id);
-          console.log(`Payment captured for order ${orderId}: ${order.stripe_payment_intent_id}`);
+          const capturedPayment = await stripe.paymentIntents.capture(
+            order.stripe_payment_intent_id
+          );
+
+          if (capturedPayment.status !== "succeeded") {
+            throw new Error("Payment capture was not successful.");
+          }
+
+          console.log(`Payment captured for order ${orderId}`);
+
+        } else if (paymentIntent.status !== "succeeded") {
+          throw new Error("Payment is not ready for capture.");
         }
       } catch (stripeErr) {
         if (process.env.NODE_ENV === "test" && order.stripe_payment_intent_id?.startsWith("pi_test_mock")) {
@@ -651,11 +695,32 @@ export const acceptOrder = async (req, res) => {
       }
     }
 
+
+    // Record successful payment before purchasing postage
+    const { error: paidStatusError } = await supabase
+      .from("orders")
+      .update({ status: "paid" })
+      .eq("id", orderId);
+
+    if (paidStatusError) {
+      console.error("Failed to record captured payment:", paidStatusError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Payment was captured, but the order status could not be updated.",
+      });
+    }
+
     // 4. Purchase EasyPost Label if shipping (skip for local pickup)
     let shippingResult = null;
     const isPickup = (order.fulfillment_type || "shipping") === "pickup";
 
-    if (!isPickup) {
+    // Check whether postage has already been purchased
+    const hasShippingLabel = Boolean(
+      order.easypost_shipment_id && order.label_url
+    );
+
+    if (!isPickup && !hasShippingLabel) {
       try {
         let totalWeightOz = "16";
         let shippingDetails = null;
@@ -666,8 +731,10 @@ export const acceptOrder = async (req, res) => {
             if (session.metadata?.total_weight_oz) {
               totalWeightOz = session.metadata.total_weight_oz;
             }
-            shippingDetails = session.shipping_details || session.customer_details;
-          } catch (sessionErr) {
+            shippingDetails =
+              session.collected_information?.shipping_details ||
+              session.shipping_details;         
+             } catch (sessionErr) {
             console.warn(
             "Could not retrieve Stripe session for weight or shipping details."
             );
@@ -682,7 +749,7 @@ export const acceptOrder = async (req, res) => {
             totalWeightOz
           );
         } else {
-          console.warn(`No shipping details found for order ${orderId}, skipping EasyPost label purchase.`);
+          throw new Error("Shipping address could not be retrieved.");
         }
       } catch (labelErr) {
         console.error(`Postage purchase failed for order ${orderId}:`, labelErr);
@@ -694,10 +761,12 @@ export const acceptOrder = async (req, res) => {
     }
 
     // 5. Update order status to 'accepted'
-    const { error: updateError } = await supabase
+    const { data: updatedOrder, error: updateError } = await supabase
       .from("orders")
       .update({ status: "accepted" })
-      .eq("id", orderId);
+      .eq("id", orderId)
+      .select("status")
+      .single();
 
     if (updateError) {
       console.error(`Failed to update order status to accepted:`, updateError);
@@ -712,7 +781,7 @@ export const acceptOrder = async (req, res) => {
       success: true,
       message: "Order accepted successfully.",
       orderId,
-      status: "accepted",
+      status: updatedOrder.status,
       trackingNumber: shippingResult?.trackingNumber || order.tracking_number || null,
       labelUrl: shippingResult?.labelUrl || order.label_url || null,
     });
@@ -753,13 +822,12 @@ export const declineOrder = async (req, res) => {
       });
     }
 
-    if (!["on_hold", "cancel_requested", "accepted"].includes(order.status)) {
+    if (!["on_hold", "cancel_requested", "accepted", "paid"].includes(order.status)) {
       return res.status(400).json({
         success: false,
         message: `Order cannot be cancelled because it has status '${order.status}'.`,
       });
-    }
-
+}
 
     // 1. Cancel Stripe PaymentIntent authorization hold (or refund if already captured)
     if (order.stripe_payment_intent_id) {
@@ -769,20 +837,46 @@ export const declineOrder = async (req, res) => {
           await stripe.paymentIntents.cancel(order.stripe_payment_intent_id);
           console.log(`Payment authorization hold cancelled for order ${orderId}`);
         } else if (paymentIntent.status === "succeeded") {
-          await stripe.refunds.create({ payment_intent: order.stripe_payment_intent_id });
-          console.log(`Stripe refund issued for order ${orderId}`);
+        const refund = await stripe.refunds.create(
+          {
+            payment_intent: order.stripe_payment_intent_id,
+          },
+          {
+            idempotencyKey: `order-refund-${orderId}`,
+          }
+        );
+
+        if (refund.status !== "succeeded") {
+          return res.status(409).json({
+            success: false,
+            message: "Refund has not completed. Check Stripe before proceeding.",
+          });
         }
+
+        console.log(`Stripe refund issued for order ${orderId}`);
+
+      } else if (paymentIntent.status !== "canceled") {
+        return res.status(400).json({
+          success: false,
+          message: "The payment is not eligible for cancellation.",
+        });
+      }
       } catch (stripeErr) {
         if (process.env.NODE_ENV === "test" && order.stripe_payment_intent_id?.startsWith("pi_test_mock")) {
           console.log(`[TEST MODE] Mock payment intent ${order.stripe_payment_intent_id} bypass cancel.`);
         } else {
           console.error(`Failed to cancel/refund Stripe payment for order ${orderId}:`, stripeErr);
+
+          return res.status(500).json({
+            success: false,
+            message: "Unable to cancel or refund the payment. Please try again.",
+          });
         }
       }
     }
 
         // 2. Void EasyPost label if one was purchased (DT-36 / DT-546)
-    if (order.easypost_shipment_id) {
+    if (order.easypost_shipment_id && order.label_url) {
       try {
         await easypost.Shipment.refund(order.easypost_shipment_id);
         console.log(`EasyPost shipment ${order.easypost_shipment_id} refunded/voided for order ${orderId}.`);

@@ -387,8 +387,8 @@ function AdminUpdateDiscount({ discountId, onClose, onDiscountChanged }) {
                                             type="datetime-local"
                                             value={startsAt}
                                             onChange={(event) => setStartsAt(event.target.value)}
-                                            className={`w-full min-h-11 bg-white rounded-lg border border-white/30 px-3 py-2 font-sans shadow-sm outline-none focus:ring-2 focus:ring-[#8B6B4A] cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
-                                                startsAt ? "text-gray-800" : "text-gray-400"
+                                           className={`block w-full min-w-0 max-w-full min-h-11 box-border bg-white rounded-lg border border-white/30 px-3 py-2 font-sans shadow-sm outline-none focus:ring-2 focus:ring-[#8B6B4A] cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
+                                            startsAt ? "text-gray-800" : "text-gray-400"
                                             }`}
                                         />
                                     </div>
@@ -407,8 +407,8 @@ function AdminUpdateDiscount({ discountId, onClose, onDiscountChanged }) {
                                             type="datetime-local"
                                             value={expiresAt}
                                             onChange={(event) => setExpiresAt(event.target.value)}
-                                            className={`w-full min-h-11 bg-white rounded-lg border border-white/30 px-3 py-2 font-sans shadow-sm outline-none focus:ring-2 focus:ring-[#8B6B4A] cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
-                                                expiresAt ? "text-gray-800" : "text-gray-400"
+                                           className={`block w-full min-w-0 max-w-full min-h-11 box-border bg-white rounded-lg border border-white/30 px-3 py-2 font-sans shadow-sm outline-none focus:ring-2 focus:ring-[#8B6B4A] cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
+                                            expiresAt ? "text-gray-800" : "text-gray-400"
                                             }`}
                                         />
                                     </div>

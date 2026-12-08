@@ -18,13 +18,13 @@ const generateCancellationToken = () => {
 };
 
 const SENDER_ADDRESS = {
-  street1: "6000 J St",
+  street1: "2294 66th Avenue",
   city: "Sacramento",
   state: "CA",
-  zip: "95819",
+  zip: "95822",
   country: "US",
   company: "King's Soap",
-  phone: "(916) 856-9659"
+  phone: "(916) 640-6007"
 };
 
 /**
@@ -46,14 +46,34 @@ export const purchaseEasyPostLabelFromStripe = async (orderId, shippingDetails, 
       email: customerEmail || undefined,
     };
 
-    // 2. Stage shipment with the weight passed in metadata
-    const shipment = await easypost.Shipment.create({
-      from_address: SENDER_ADDRESS,
-      to_address: toAddress,
-      parcel: {
-        weight: Number(totalWeightOz) || 16,
-      },
-    });
+    // Check whether an EasyPost shipment already exists
+    const { data: existingOrder, error: lookupError } = await supabase
+      .from("orders")
+      .select("easypost_shipment_id")
+      .eq("id", orderId)
+      .single();
+
+    if (lookupError) {
+      throw new Error("Failed to retrieve existing shipment information.");
+    }
+
+    let shipment;
+
+    // Reuse an existing shipment when retrying an order
+    if (existingOrder.easypost_shipment_id) {
+      shipment = await easypost.Shipment.retrieve(
+        existingOrder.easypost_shipment_id
+      );
+    } else {
+      // Create a shipment if one does not already exist
+      shipment = await easypost.Shipment.create({
+        from_address: SENDER_ADDRESS,
+        to_address: toAddress,
+        parcel: {
+          weight: Number(totalWeightOz) || 16,
+        },
+      });
+    }
 
     // 3. Select cheapest rate (preferring USPS Ground Advantage)
     const selectedRate =
@@ -63,9 +83,28 @@ export const purchaseEasyPostLabelFromStripe = async (orderId, shippingDetails, 
       throw new Error(`No viable shipping rates found for order ${orderId}`);
     }
 
-    // 4. Purchase the label
-    const boughtShipment = await easypost.Shipment.buy(shipment.id, selectedRate.id);
 
+    // Save the shipment ID before purchasing postage
+    const { error: shipmentSaveError } = await supabase
+      .from("orders")
+      .update({
+        easypost_shipment_id: shipment.id,
+      })
+      .eq("id", orderId);
+
+    if (shipmentSaveError) {
+      throw new Error("Failed to save EasyPost shipment ID.");
+    }
+
+
+    // Reuse purchased postage instead of buying another label
+    const boughtShipment = shipment.postage_label?.label_url
+      ? shipment
+      : await easypost.Shipment.buy(
+          shipment.id,
+          selectedRate.id
+        );
+        
     // 5. Update public.orders with EasyPost shipment metadata
     const updateData = {
       easypost_shipment_id: boughtShipment.id,
@@ -86,6 +125,7 @@ export const purchaseEasyPostLabelFromStripe = async (orderId, shippingDetails, 
 
     if (updateError) {
       console.error(`Failed to persist shipment details for order ${orderId}:`, updateError);
+      throw updateError;
     } else {
       console.log(`EasyPost label purchased and saved for order ${orderId}: tracking=${boughtShipment.tracking_code}, label=${boughtShipment.postage_label?.label_url}`);
     }
@@ -104,10 +144,18 @@ export const purchaseEasyPostLabelFromStripe = async (orderId, shippingDetails, 
     if (shippingErr.errors) {
       console.error(`EasyPost error details:`, JSON.stringify(shippingErr.errors, null, 2));
     }
-    await supabase
+
+
+    // Payment was captured, but shipping label processing failed
+    const { error: statusError } = await supabase
       .from("orders")
-      .update({ status: "payment_cleared_label_failed" })
+      .update({ status: "paid" })
       .eq("id", orderId);
+
+    if (statusError) {
+      console.error("Failed to update paid order status:", statusError);
+    }
+
     throw shippingErr;
   }
 };
@@ -165,6 +213,7 @@ export const handleStripeWebhook = async (req, res) => {
         const finalTotal = session.amount_total != null
           ? Number((session.amount_total / 100).toFixed(2))
           : undefined;
+        
 
         // 2. Update public.orders: status = 'on_hold', stripe_payment_intent_id
         const updatePayload = {

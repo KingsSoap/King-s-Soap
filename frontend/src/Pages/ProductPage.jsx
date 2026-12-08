@@ -288,7 +288,7 @@ const ProductPage = () => {
             {/* product weight */}
             <p className="whitespace-pre-line font-sans text-base leading-relaxed text-gray-800 md:text-lg">
               <span className="mb-1 block font-serif text-lg md:mr-2 md:mb-0 md:inline md:text-xl">
-                Weight:
+                * Weight:
               </span>
               {product.weight} oz
             </p>
@@ -354,6 +354,13 @@ const ProductPage = () => {
               <span>Add {quantity} to Cart</span>
               <BsBag className="shrink-0 text-lg" />
             </button>
+
+            {/* weight disclaimer */}
+            <p className="whitespace-pre-line font-sans text-sm leading-relaxed text-gray-800 md:text-base">
+              * Weight may vary slightly for some products due to natural variations, curing, and handcutting processes.
+            </p>
+
+
           </div>
         </div>
       </div>
