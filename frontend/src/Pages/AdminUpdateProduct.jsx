@@ -1,6 +1,5 @@
 import {useEffect, useState } from "react";
 import supabase from "../supabaseClient";
-import { FiEdit2 } from "react-icons/fi";
 import AdminImageManager from "../components/AdminImageManager";
 const categoryOptions = [
   "Coconut Oil",
@@ -34,7 +33,6 @@ const AdminUpdateProduct = ({
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [editingField, setEditingField] = useState(null) //Will determine which is editable
   const toggleCategory = (selectedCategory) => { // checks whether or not the category has already been selected 
     if (category.includes(selectedCategory)) { //means the category has already been selected
       setCategory(
@@ -565,22 +563,10 @@ const handleRestoreProduct = async () => {
                   placeholder="Value"
                   className="w-full bg-white rounded-lg px-3 py-2 pr-10 font-sans text-gray-800 placeholder-gray-400 outline-none outline-none resize-none overflow-hidden [field-sizing:content]"
                   value = {productName} onChange = {(e) => setProductName(e.target.value)}
-                  readOnly = {editingField !== "name"} 
-                  onBlur={() => setEditingField(null)}
+                  
                   />
 
-                  <button
-                    type="button"
-                    onClick={() => setEditingField("name")}
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer ${
-                      editingField === "name"
-                      ? "text-gray-800"
-                      : "text-gray-500"
-                    }`}
-                    aria-label="edit product name"
-                  >
-                    <FiEdit2/> {/*Icon for editing*/}
-                  </button>
+                
 
                 </div>
 
@@ -596,22 +582,10 @@ const handleRestoreProduct = async () => {
                 placeholder="Value"
                 className="w-full bg-white rounded-lg px-3 py-2 font-sans text-gray-800 placeholder-gray-400 outline-none"
                 value = {price} onChange = {(e) => setPrice(e.target.value)}
-                readOnly = {editingField !== "price"}
-                onBlur={() => setEditingField(null)} 
+                
                   />
 
-                  <button
-                    type="button"
-                    onClick={() => setEditingField("price")}
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer ${
-                      editingField === "price"
-                      ? "text-gray-800"
-                      : "text-gray-500"
-                    }`}
-                    aria-label="edit price"
-                  >
-                    <FiEdit2/> {/*Icon for editing*/}
-                  </button>
+              
 
                 </div>
             </div>
@@ -626,22 +600,8 @@ const handleRestoreProduct = async () => {
                 placeholder="Value"
                 className="w-full bg-white rounded-lg px-3 py-2 font-sans text-gray-800 placeholder-gray-400 outline-none outline-none resize-none overflow-hidden [field-sizing:content]"
                 value = {description} onChange = {(e) => setDescription(e.target.value)}
-                readOnly = {editingField !== "description"} 
-                onBlur={() => setEditingField(null)}
+                
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => setEditingField("description")}
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer ${
-                      editingField === "description"
-                      ? "text-gray-800"
-                      : "text-gray-500"
-                    }`}
-                    aria-label="edit description"
-                  >
-                    <FiEdit2/> {/*Icon for editing*/}
-                  </button>
 
                 </div>
             </div>
@@ -655,22 +615,10 @@ const handleRestoreProduct = async () => {
                 placeholder="Value"
                 className="w-full bg-white rounded-lg px-3 py-2 font-sans text-gray-800 placeholder-gray-400 outline-none"
                 value = {stock} onChange = {(e) => setStock(e.target.value)}
-                readOnly = {editingField !== "stock"} 
-                onBlur={() => setEditingField(null)}
+                
                   />
 
-                  <button
-                    type="button"
-                    onClick={() => setEditingField("stock")}
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer ${
-                      editingField === "stock"
-                      ? "text-gray-800"
-                      : "text-gray-500"
-                    }`}
-                    aria-label="edit stock"
-                  >
-                    <FiEdit2/> {/*Icon for editing*/}
-                  </button>
+                
 
                 </div>
             </div>
@@ -685,22 +633,10 @@ const handleRestoreProduct = async () => {
                 placeholder="Value"
                 className="w-full bg-white rounded-lg px-3 py-2 font-sans text-gray-800 placeholder-gray-400 outline-none"
                 value = {weight} onChange = {(e) => setWeight(e.target.value)}
-                readOnly = {editingField !== "weight"}
-                onBlur={() => setEditingField(null)} 
+                
                   />
 
-                  <button
-                    type="button"
-                    onClick={() => setEditingField("weight")}
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer ${
-                      editingField === "weight"
-                      ? "text-gray-800"
-                      : "text-gray-500"
-                    }`}
-                    aria-label="edit weight"
-                  >
-                    <FiEdit2/> {/*Icon for editing*/}
-                  </button>
+                  
 
                 </div>
             </div>
