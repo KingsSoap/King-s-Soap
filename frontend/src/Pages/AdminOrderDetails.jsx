@@ -470,7 +470,7 @@ function AdminOrderDetails() {
         <AdminHeader />
 
         <div className="p-8 text-center">
-          <p className="text-red-300">
+          <p className="text-red-800">
             {error}
           </p>
 
@@ -789,7 +789,7 @@ function AdminOrderDetails() {
 
           {/* Backend action error */}
           {error && order && (
-            <p className="mt-6 text-red-300">
+            <p className="mt-6 text-red-800">
               {error}
             </p>
           )}

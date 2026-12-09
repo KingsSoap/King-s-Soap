@@ -292,7 +292,7 @@ const archiveMessage = async () => {
     </p>
 
     {fetchError && (
-      <p className="mt-6 text-red-300">
+      <p className="mt-6 text-red-800">
         {fetchError}
       </p>
     )}

@@ -298,7 +298,7 @@ const ProductPage = () => {
               <span className="mb-1 block font-serif text-lg md:mr-2 md:mb-0 md:inline md:text-xl">
                 Category:
               </span>
-              {product.category}
+              {product.category?.split(",").map((item) => item.trim()).join(", ")}
             </p>
 
             {/* stock display */}
@@ -357,7 +357,7 @@ const ProductPage = () => {
 
             {/* weight disclaimer */}
             <p className="whitespace-pre-line font-sans text-sm leading-relaxed text-gray-800 md:text-base">
-              * Weight may vary slightly for some products due to natural variations, curing, and handcutting processes.
+              * Weight and color may vary slightly for some products due to natural variations, curing, and handcutting processes.
             </p>
 
 

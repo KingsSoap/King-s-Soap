@@ -219,7 +219,7 @@ const Cart = ({ restoredBackgroundLocation = null }) => {
           {!user && (
             <div className="mt-6 w-5/6">
               <label htmlFor="guest-email" className="block font-serif text-base text-white">
-                Email Address <span className="text-red-300">*</span>
+                Email Address <span className="text-red-800">*</span>
               </label>
               <p className="text-xs text-white/80 mb-1">Required for order confirmation & receipt</p>
               <input
@@ -292,7 +292,7 @@ const Cart = ({ restoredBackgroundLocation = null }) => {
           <label htmlFor="discount-code" className="block font-serif text-base text-white">
               Return Policy: 
               <br />
-              All sales are final. Due to the personal-care nature of our products, we do not accept returns. If you have a concern with your order, please contact us directly or request a cancellation.
+              All sales are final. Due to the personal-care nature of our products, we do not accept returns. If you have a concern with your order, please contact us directly or request a cancellation before the order is accepted.
             </label>
             </div>
 
