@@ -13,6 +13,7 @@
     "@easypost/api": "^8.9.0",
     "@supabase/supabase-js": "^2.117.2",
     "bootstrap": "^5.3.8",
+    "browser-image-compression": "^2.0.2",
     "cors": "^2.8.6",
     "dotenv": "^18.0.4",
     "express": "^5.2.1",

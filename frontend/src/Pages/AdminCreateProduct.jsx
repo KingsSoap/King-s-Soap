@@ -25,6 +25,7 @@ function AdminCreateProduct( {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
   const toggleCategory = (selectedCategory) => { // checks whether or not the category has already been selected 
   if (category.includes(selectedCategory)) { //means the category has already been selected
     setCategory(
@@ -37,8 +38,8 @@ function AdminCreateProduct( {
   
   //Add all fields to the product table
   const dBAddItem = async () => {
-    // Prevent another submission while processing or awaiting form reset
-    if (loading || success) {
+    // Prevent submission while processing, compressing images, or awaiting form reset
+    if (loading || success || isCompressing) {
       return;
     }
 
@@ -290,6 +291,8 @@ function AdminCreateProduct( {
                 <AdminImageManager
                   newImages={newImages}
                   setNewImages={setNewImages}
+                  isCompressing={isCompressing}
+                  setIsCompressing={setIsCompressing}
                 />
             </div>
 
@@ -305,19 +308,22 @@ function AdminCreateProduct( {
             <button
               type="button"
               onClick={dBAddItem}
-              disabled={loading || Boolean(success)}
+              disabled={loading || Boolean(success) || isCompressing}
+              aria-busy={loading || isCompressing}
               className={`mt-8 w-full py-2 md:h-10 rounded-lg bg-[#8B6B4A] border border-white/30 shadow-sm text-white text-md md:text-xl flex items-center justify-center transition ${
-                loading || success
-                  ? "opacity-50 cursor-not-allowed"
-                  : "cursor-pointer hover:scale-105"
+                  loading || success || isCompressing
+                      ? "opacity-50 cursor-not-allowed"
+                      : "cursor-pointer hover:scale-105"
               }`}
-            >
-              {loading
-                ? "Adding Item..."
-                : success
-                  ? "Item Added"
-                  : "Add Item"}
-            </button>
+          >
+              {isCompressing
+                  ? "Compressing Images..."
+                  : loading
+                      ? "Adding Item..."
+                      : success
+                          ? "Item Added"
+                          : "Add Item"}
+          </button>
 
 
             </div>

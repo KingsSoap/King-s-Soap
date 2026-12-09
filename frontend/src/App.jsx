@@ -105,6 +105,20 @@ function ProtectedRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
+// Redirect signed-in administrators to the admin portal
+function HomeRoute() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  if (user?.app_metadata?.role === "admin") {
+    return <Navigate to="/adminProducts" replace />;
+  }
+
+  return <Home />;
+}
 
 function PageLayout({ children }) {
   const location = useLocation();
@@ -150,7 +164,7 @@ function App() {
           <CartRouteLayer>
             {(routeLocation) => (
               <Routes location={routeLocation}>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<HomeRoute />} />
                 <Route path="/shop" element={<Shop />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/login" element={<Login />} />
