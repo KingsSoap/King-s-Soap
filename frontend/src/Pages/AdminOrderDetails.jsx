@@ -589,19 +589,27 @@ function AdminOrderDetails() {
                 order.items.map(
                   (item) => (
                     <div
-                      key={
-                        item.order_item_id
-                      }
-                      className="flex flex-col gap-2 rounded-lg border border-white/20 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+                      key={item.order_item_id}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-white/20 bg-white/5 p-4"
                     >
-                      <p className="font-serif">
-                        {item.product_name ||
-                          "Product"}
-                      </p>
+                      {/* Product image and name */}
+                      <div className="flex min-w-0 items-center gap-3 md:gap-4">
+                        {item.product_image_url && (
+                          <img
+                            src={item.product_image_url}
+                            alt={item.product_name || "Product"}
+                            className="h-12 w-12 shrink-0 rounded-md object-cover md:h-20 md:w-20"
+                          />
+                        )}
 
-                      <p className="font-sans">
-                        Quantity:{" "}
-                        {item.quantity}
+                        <p className="font-serif text-base md:text-xl">
+                          {item.product_name || "Product"}
+                        </p>
+                      </div>
+
+                      {/* Product quantity */}
+                      <p className="shrink-0 font-sans text-sm md:text-base">
+                        Quantity: {item.quantity}
                       </p>
                     </div>
                   )
