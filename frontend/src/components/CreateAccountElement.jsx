@@ -115,12 +115,12 @@ function CreateAccountElement() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-white px-4 py-24 md:py-8">
-      <img
-        src={backgroundImage}
-        alt=""
-        className="absolute inset-0 z-0 h-full w-full object-cover"
-      />
+  <div className="relative flex min-h-screen items-center justify-center bg-white px-4 py-24 md:pt-36 md:pb-24">
+    <img
+      src={backgroundImage}
+      alt=""
+      className="absolute inset-0 z-0 h-full w-full object-cover"
+    />
 
       <div
         className="absolute inset-0 z-0 bg-black/25"
