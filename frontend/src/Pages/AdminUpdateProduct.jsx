@@ -33,6 +33,7 @@ const AdminUpdateProduct = ({
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
   const toggleCategory = (selectedCategory) => { // checks whether or not the category has already been selected 
     if (category.includes(selectedCategory)) { //means the category has already been selected
       setCategory(
@@ -95,10 +96,10 @@ const AdminUpdateProduct = ({
   // Actual updateProduct function
 
 
-  const updateProduct = async () => { //Creates a function called updateProduct. Asynch allows it to wait for the db request
-    // Prevent another action while a request is processing
-    if (isSaving || loading) {
-      return;
+  const updateProduct = async () => {
+    // Prevent saving while another action or compression is processing
+    if (isSaving || loading || isCompressing) {
+        return;
     }
 
     setIsSaving(true);
@@ -684,6 +685,8 @@ const handleRestoreProduct = async () => {
                   existingImages={existingImages}
                   setExistingImages={setExistingImages}
                   onDeleteExisting={deleteExistingImage}
+                  isCompressing={isCompressing}
+                  setIsCompressing={setIsCompressing}
                 />
             </div>
 
@@ -700,19 +703,23 @@ const handleRestoreProduct = async () => {
 
 
             {/*Run updateProduct function on click*/}
-            <button
+           <button
               type="button"
               onClick={updateProduct}
-              disabled={loading || isSaving}
-              aria-busy={isSaving}
+              disabled={loading || isSaving || isCompressing}
+              aria-busy={isSaving || isCompressing}
               className={`mt-8 w-full py-2 md:h-10 rounded-lg bg-[#8B6B4A] border border-white/30 shadow-sm text-white text-md md:text-xl flex items-center justify-center transition ${
-                loading || isSaving
-                  ? "opacity-50 cursor-not-allowed"
-                  : "cursor-pointer hover:scale-105"
+                  loading || isSaving || isCompressing
+                      ? "opacity-50 cursor-not-allowed"
+                      : "cursor-pointer hover:scale-105"
               }`}
-            >
-              {isSaving ? "Saving Changes..." : "Save Changes"}
-            </button>
+          >
+              {isCompressing
+                  ? "Compressing Images..."
+                  : isSaving
+                      ? "Saving Changes..."
+                      : "Save Changes"}
+          </button>
 
             {/*Delete product and readd functionality goes here*/}
             {/*When is_active is true, it is delete product, when false it is readd product*/}

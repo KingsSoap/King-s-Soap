@@ -1,6 +1,6 @@
 import { FiX } from "react-icons/fi";
 import { useEffect, useState } from "react";
-
+import imageCompression from "browser-image-compression";
 
 //Convert image order number to readable label
 const getPositionLabel = (position) => {
@@ -26,6 +26,8 @@ const AdminImageManager = ({
     newImageOrders = [],
     setNewImageOrders,
     onDeleteExisting,
+    isCompressing,
+    setIsCompressing,
 }) => {
 
     const [isMobile, setIsMobile] = useState(
@@ -51,8 +53,6 @@ const AdminImageManager = ({
 
     //Store temp URLs use to preview newly selected images
     const [newImagePreviews, setNewImagePreviews] = useState([]);
-
-
 
     //Temp preview URL for every image
     useEffect(() => {
@@ -138,39 +138,62 @@ const AdminImageManager = ({
 
 
     
-     // Append selected files without resetting the current image order
-    const handleNewImagesSelected = (event) => {
+     // Append selected files without resetting the current image order. Compress images before adding them.
+    const handleNewImagesSelected = async (event) => {
         const selectedFiles = Array.from(event.target.files || []);
 
         if (selectedFiles.length === 0) {
             return;
         }
 
-        const nextPosition =
-            existingImages.length + newImages.length + 1;
-
-        // Keep previously selected files and add this batch
-        setNewImages([...newImages, ...selectedFiles]);
-
-        if (setNewImageOrders) {
-            const currentOrders = newImages.map(
-                (_, index) =>
-                    newImageOrders[index] ??
-                    existingImages.length + index + 1
-            );
-
-            setNewImageOrders([
-                ...currentOrders,
-                ...selectedFiles.map(
-                    (_, index) => nextPosition + index
-                ),
-            ]);
-        }
-
         // Allow the same file to be selected again if needed
         event.target.value = "";
-    };
 
+        // Image compression settings
+        const compressionOptions = {
+            maxSizeMB: 0.2,
+            maxWidthOrHeight: 1200,
+            initialQuality: 0.8,
+            useWebWorker: true,
+        };
+
+        setIsCompressing(true);
+
+        try {
+            // Compress each selected image before adding it
+            const compressedFiles = await Promise.all(
+                selectedFiles.map((file) =>
+                    imageCompression(file, compressionOptions)
+                )
+            );
+
+            const nextPosition =
+                existingImages.length + newImages.length + 1;
+
+            // Keep previously selected files and add compressed images
+            setNewImages([...newImages, ...compressedFiles]);
+
+            if (setNewImageOrders) {
+                const currentOrders = newImages.map(
+                    (_, index) =>
+                        newImageOrders[index] ??
+                        existingImages.length + index + 1
+                );
+
+                setNewImageOrders([
+                    ...currentOrders,
+                    ...compressedFiles.map(
+                        (_, index) => nextPosition + index
+                    ),
+                ]);
+            }
+        } catch (error) {
+            console.error("Image compression failed:", error);
+            window.alert("Unable to compress images. Please try again.");
+        } finally {
+            setIsCompressing(false);
+        }
+    };
 
 
     //Move a newly selected iamge anywhere in the complete image order
@@ -402,12 +425,12 @@ const AdminImageManager = ({
 
                         {/*Display Order Dropdown*/}
                         <select
-                            value={displayImage.display_order} //Image's curent position
+                            value={displayImage.display_order}
+                            disabled={isCompressing}
                             onChange={(event) => {
                                 const newOrder = Number(
                                     event.target.value
                                 );
-
                                 if (displayImage.type === "existing") {
                                     changeExistingImageOrder(
                                         displayImage.image.id,
@@ -451,6 +474,7 @@ const AdminImageManager = ({
                          {/*Delete Image Button*/}
                         <button
                             type="button"
+                            disabled={isCompressing}
                             onClick={() => {
                                 if (displayImage.type === "existing") {
                                     onDeleteExisting(displayImage.image);
@@ -480,14 +504,20 @@ const AdminImageManager = ({
 
 
             {/*Upload Images Button*/}
-            <label className = "mt-2 w-full py-2 md:h-10 rounded-lg bg-white text-[#8B6B4A] border border-white/30 shadow-sm text-md md:text-xl flex items-center justify-center hover:scale-105 cursor-pointer transition">
-                Upload Images
+            <label className={`mt-2 w-full py-2 md:h-10 rounded-lg bg-white text-[#8B6B4A] border border-white/30 shadow-sm text-md md:text-xl flex items-center justify-center transition ${
+                isCompressing
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:scale-105 cursor-pointer"
+            }`}>
+                {isCompressing ? "Compressing Images..." : "Upload Images"}
+
                 <input
-                    type="file" //Open file picker
-                    accept="image/*" //Only allow images
-                    multiple //Allow multiple selections
+                    type="file"
+                    accept="image/*"
+                    multiple
                     onChange={handleNewImagesSelected}
-                    className="hidden" //Hides default prompts
+                    disabled={isCompressing}
+                    className="hidden"
                 />
             </label>
 
