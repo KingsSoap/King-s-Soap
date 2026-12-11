@@ -5,10 +5,39 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { purchaseEasyPostLabelFromStripe } from "./webhookController.js";
 import {
   sendCancellationRequestToAdmin,
+  sendOrderAcceptedEmail,
   sendOrderCancelledEmail,
+  sendOrderShippedEmail,
 } from "../services/emailService.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+// Retrieve the customer's name from their Stripe Checkout session
+const getOrderCustomerName = async (order) => {
+  if (!order.stripe_session_id) {
+    return "Customer";
+  }
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(
+      order.stripe_session_id
+    );
+
+    return (
+      session.customer_details?.name ||
+      session.collected_information?.shipping_details?.name ||
+      session.shipping_details?.name ||
+      "Customer"
+    );
+  } catch (error) {
+    console.warn(
+      `Could not retrieve customer name for order ${order.id}:`,
+      error.message
+    );
+
+    return "Customer";
+  }
+};
 
 // Verify a cancellation token against its stored SHA-256 hash
 const verifyCancellationToken = (token, storedHash) => {
@@ -776,13 +805,42 @@ export const acceptOrder = async (req, res) => {
       });
     }
 
+    const trackingNumber =
+      shippingResult?.trackingNumber || order.tracking_number || null;
+
+    if (order.customer_email) {
+      try {
+        const customerName = await getOrderCustomerName(order);
+
+        const emailResult = await sendOrderAcceptedEmail({
+          customerEmail: order.customer_email,
+          customerName,
+          orderId,
+          totalAmount: order.total_amount,
+          isPickup,
+          trackingNumber,
+        });
+
+        if (emailResult?.success !== true) {
+          console.error(
+            `Brevo did not accept the order acceptance email for order ${orderId}.`
+          );
+        }
+      } catch (emailError) {
+        console.error(
+          `Order acceptance email request failed for order ${orderId}:`,
+          emailError
+        );
+      }
+    }
+
     console.log(`Order ${orderId} successfully accepted.`);
     return res.status(200).json({
       success: true,
       message: "Order accepted successfully.",
       orderId,
       status: updatedOrder.status,
-      trackingNumber: shippingResult?.trackingNumber || order.tracking_number || null,
+      trackingNumber,
       labelUrl: shippingResult?.labelUrl || order.label_url || null,
     });
   } catch (err) {
@@ -793,6 +851,110 @@ export const acceptOrder = async (req, res) => {
     });
   }
 };
+
+/**
+ * Mark a shipping order as fulfilled and notify the customer.
+ */
+export const markOrderShipped = async (req, res) => {
+  try {
+    const { id: orderId } = req.params;
+
+    // Retrieve the order
+    const { data: order, error: fetchError } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("id", orderId)
+      .single();
+
+    if (fetchError || !order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    // Only shipping orders that are ready to ship are eligible
+    if (
+      order.fulfillment_type !== "shipping" ||
+      order.status !== "ready_to_ship"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "This order is not ready to be marked as shipped.",
+      });
+    }
+
+    // Require a tracking number
+    if (!order.tracking_number?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "A tracking number is required.",
+      });
+    }
+
+    // Update the order status and prevent duplicate transitions
+    const { data: updatedOrder, error: updateError } = await supabase
+      .from("orders")
+      .update({ status: "fulfilled" })
+      .eq("id", orderId)
+      .eq("status", "ready_to_ship")
+      .eq("fulfillment_type", "shipping")
+      .select("status")
+      .single();
+
+    if (updateError || !updatedOrder) {
+      return res.status(409).json({
+        success: false,
+        message: "Unable to mark the order as shipped. Refresh and try again.",
+      });
+    }
+
+    // Notify the customer after the status is successfully updated
+    let emailSent = false;
+
+    if (order.customer_email) {
+      try {
+        const customerName = await getOrderCustomerName(order);
+
+        const emailResult = await sendOrderShippedEmail({
+          customerEmail: order.customer_email,
+          customerName,
+          orderId,
+          trackingNumber: order.tracking_number,
+        });
+
+        emailSent = emailResult?.success === true;
+
+        if (!emailSent) {
+          console.error(
+            `Brevo did not accept the shipping email for order ${orderId}.`
+          );
+        }
+      } catch (emailError) {
+        console.error("Failed to send shipping email:", emailError);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: emailSent
+        ? "Order marked as shipped and customer notified."
+        : "Order marked as shipped, but the notification email was not confirmed.",
+      orderId,
+      status: updatedOrder.status,
+      emailSent,
+    });
+
+  } catch (error) {
+    console.error("Error marking order as shipped:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to mark order as shipped.",
+    });
+  }
+};
+
 
 /**
  * Decline an on_hold order: release Stripe payment hold, transition status to 'cancelled',
@@ -902,12 +1064,23 @@ export const declineOrder = async (req, res) => {
 
     // 4. Notify customer of cancellation
     if (order.customer_email) {
-      sendOrderCancelledEmail({
-        customerEmail: order.customer_email,
-        orderId,
-      }).catch((mailErr) => {
+      try {
+        const customerName = await getOrderCustomerName(order);
+
+        const emailResult = await sendOrderCancelledEmail({
+          customerEmail: order.customer_email,
+          customerName,
+          orderId,
+        });
+
+        if (emailResult?.success !== true) {
+          console.error(
+            `Brevo did not accept the cancellation email for order ${orderId}.`
+          );
+        }
+      } catch (mailErr) {
         console.error("Failed to send cancellation email:", mailErr);
-      });
+      }
     }
 
     console.log(`Order ${orderId} successfully declined/cancelled.`);

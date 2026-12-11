@@ -13,7 +13,7 @@ function AdminArchivedOrders() {
 
       const { data, error } = await supabase
         .from("archive_orders")
-        .select("order_id, status, total, customer_email, tracking_number, order_date, items, archived_at")
+        .select("order_id, status, total, customer_email, fulfillment_type, tracking_number, order_date, items, archived_at")
         .order("archived_at", {ascending: false, nullsFirst: false,});
         if (error){
           console.error("Error fetching orders:", error);
@@ -170,7 +170,10 @@ function AdminArchivedOrders() {
         </span>
 
         <span className="inline-flex px-3 py-1 rounded-full border border-white/30 bg-[#8B6B4A]/30 font-serif text-sm text-white capitalize">
-          {order.status}
+          {order.status === "fulfilled" &&
+          order.fulfillment_type === "shipping"
+            ? "Shipped"
+            : order.status?.replaceAll("_", " ")}
         </span>
       </div>
 

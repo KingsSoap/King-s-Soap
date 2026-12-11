@@ -74,17 +74,18 @@ function AdminOrderDetails() {
         },
       ];
     }
-    // Shipped orders are marked delivered
-    if (
-      order.status === "ready_to_ship"
-    ) {
-      return [
-        {
-          value: "delivered",
-          label: "Delivered",
-        },
-      ];
-    }
+   // Shipping orders are marked shipped after carrier handoff
+if (
+  order.status === "ready_to_ship" &&
+  !isPickup
+) {
+  return [
+    {
+      value: "fulfilled",
+      label: "Shipped",
+    },
+  ];
+}
 
     // Pickup orders are marked fulfilled
     // after the customer collects them
@@ -407,6 +408,45 @@ function AdminOrderDetails() {
     setError("");
 
     try {
+      // Use the backend when marking a shipping order as shipped
+      if (
+        order.fulfillment_type === "shipping" &&
+        selectedStatus === "fulfilled"
+      ) {
+        if (!session?.access_token) {
+          throw new Error("You must be logged in to update an order.");
+        }
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/checkout/orders/${order.order_id}/mark-shipped`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to mark order as shipped.");
+        }
+
+        setOrder((currentOrder) => ({
+          ...currentOrder,
+          status: result.status,
+        }));
+
+        setSelectedStatus("");
+
+        if (!result.emailSent) {
+          window.alert(result.message);
+        }
+
+        return;
+      }
+
       const {
         data,
         error: updateError,
@@ -519,10 +559,10 @@ function AdminOrderDetails() {
             </p>
 
             <span className="mt-2 inline-flex rounded-full border border-white/30 bg-[#8B6B4A]/40 px-4 py-2 font-serif capitalize">
-              {order.status?.replaceAll(
-                "_",
-                " "
-              )}
+              {order.status === "fulfilled" &&
+              order.fulfillment_type === "shipping"
+                ? "Shipped"
+                : order.status?.replaceAll("_", " ")}
             </span>
           </div>
 

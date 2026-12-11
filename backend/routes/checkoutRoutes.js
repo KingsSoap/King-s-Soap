@@ -7,6 +7,7 @@ import {
   declineOrder,
   requestCancelOrder,
   getOrderBySession,
+  markOrderShipped,
 } from "../controllers/checkoutController.js";
 import { requireAuth, requireAdmin, optionalAuth } from "../middleware/authMiddleware.js";
 import { previewDiscount } from "../controllers/checkoutController.js";
@@ -64,6 +65,10 @@ router.post("/preview-discount", discountPreviewLimiter, optionalAuth, previewDi
  * DT-543: Accept an order on hold, capture Stripe funds, purchase postage label, transition to 'accepted'.
  */
 router.post("/orders/:id/accept", requireAuth, requireAdmin, acceptOrder);
+
+
+// Mark a shipping order as shipped and notify the customer
+router.post("/orders/:id/mark-shipped", requireAuth, requireAdmin, markOrderShipped);
 
 /**
  * Decline an order on hold: release Stripe authorization hold, transition to 'cancelled', and notify customer.
