@@ -62,61 +62,135 @@ export const sendOrderConfirmationEmail = async ({
     throw new Error("Cancellation token is required.");
   }
 
-const clientUrl = process.env.CLIENT_URL?.replace(/\/+$/, "");
+  const clientUrl = process.env.CLIENT_URL?.replace(/\/+$/, "");
 
-if (!clientUrl) {
-  throw new Error("CLIENT_URL is not configured.");
-}
+  if (!clientUrl) {
+    throw new Error("CLIENT_URL is not configured.");
+  }
+
   // Include the order ID and secure cancellation token in the link
   const cancellationUrl =
     `${clientUrl}/request-cancellation` +
     `?orderId=${encodeURIComponent(orderId)}` +
     `&token=${encodeURIComponent(cancellationToken)}`;
 
-  const subject = `King's Soap: Order Confirmation (#${orderId.slice(0, 8)})`;
+  const orderHistoryUrl = `${clientUrl}/orderHistory`;
+
+  const fulfillment = isPickup
+    ? "Local Pickup"
+    : "Standard Shipping";
+
+  const formattedTotal = `$${Number(totalAmount || 0).toFixed(2)}`;
+
+  const paymentMessage =
+    Number(totalAmount) === 0
+      ? "No payment is required for this order. You will receive another email once your order has been accepted."
+      : "Your payment has been authorized but has not yet been captured. You will receive another email once your order has been accepted.";
+
+  // Prevent customer information from being interpreted as HTML
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const subject =
+    `King's Soap: Order Confirmation (#${orderId.slice(0, 8)})`;
+
   const textContent = `Hello ${customerName},
 
-Thank you for your order with King's Soap!
+Thank you for placing an order with King's Soap! Your order has been received and is awaiting review.
 
 Order ID: ${orderId}
-Total: $${Number(totalAmount || 0).toFixed(2)}
-Fulfillment: ${isPickup ? "Local Pickup" : "Standard Shipping"}
+Fulfillment: ${fulfillment}
+Order Total: ${formattedTotal}
+Status: ON HOLD
 
-Your order is currently ON HOLD pending review by our team. Your payment authorization is secured and you will receive an official payment receipt once your order is accepted.
+${paymentMessage}
 
-Need to cancel your order?
-If you would like to request cancellation before your order is processed, please visit:
+Need to Cancel Your Order?
+
+You may request a cancellation before your order is accepted.
+
+Request Cancellation:
 ${cancellationUrl}
 
-Thank you,
-King's Soap`;
+View Order History:
+${orderHistoryUrl}
+
+Thank you for shopping with King's Soap!`;
 
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
-      <h2 style="color: #2b2d42; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">Order Received!</h2>
-      <p>Hello <strong>${customerName}</strong>,</p>
-      <p>Thank you for shopping with King's Soap! We have received your order details.</p>
-      
-      <div style="background-color: #f7fafc; padding: 16px; border-radius: 6px; margin: 16px 0;">
-        <p style="margin: 4px 0;"><strong>Order ID:</strong> ${orderId}</p>
-        <p style="margin: 4px 0;"><strong>Total:</strong> $${Number(totalAmount || 0).toFixed(2)}</p>
-        <p style="margin: 4px 0;"><strong>Fulfillment:</strong> ${isPickup ? "Local Pickup" : "Standard Shipping"}</p>
-        <p style="margin: 4px 0;"><strong>Status:</strong> <span style="display: inline-block; background-color: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px;">ON HOLD</span></p>
-      </div>
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #ffffff; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
 
-      <p style="font-size: 14px; color: #4a5568;">
-        Your order is on hold pending review by our team. Your payment has been authorized, and you will receive an official payment receipt once your order is accepted for fulfillment.
+      <h2 style="color: #8B6B4A; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">
+        Your Order Has Been Received!
+      </h2>
+
+      <p>Hello <strong>${escapeHtml(customerName)}</strong>,</p>
+
+      <p>
+        Thank you for placing an order with King's Soap!
+        Your order has been received and is awaiting review.
       </p>
 
-      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
-        <h4 style="margin-bottom: 8px; color: #4a5568;">Need to make a change or cancel?</h4>
-        <p style="font-size: 13px; color: #718096; margin-bottom: 12px;">
-          You can request a cancellation at any time before your order is accepted:
+      <div style="margin: 20px 0;">
+        <p style="margin: 4px 0;">
+          <strong>Order ID:</strong> ${escapeHtml(orderId)}
         </p>
-        <a href="${cancellationUrl}" style="display: inline-block; background-color: #e53e3e; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: bold;">
-          Request Cancellation
-        </a>
+
+        <p style="margin: 4px 0;">
+          <strong>Fulfillment:</strong> ${fulfillment}
+        </p>
+
+        <p style="margin: 4px 0;">
+          <strong>Order Total:</strong> ${formattedTotal}
+        </p>
+
+        <p style="margin: 4px 0;">
+          <strong>Status:</strong>
+          <span style="display: inline-block; background-color: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px;">
+            ON HOLD
+          </span>
+        </p>
       </div>
+
+      <p>
+        ${paymentMessage}
+      </p>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #eaeaea;">
+
+        <h3 style="color: #8B6B4A; margin-top: 0;">
+          Need to Cancel Your Order?
+        </h3>
+
+        <p>
+          You may request a cancellation before your order is accepted.
+        </p>
+
+        <div style="text-align: center; margin-top: 24px;">
+          <a href="${escapeHtml(cancellationUrl)}"
+             style="display: inline-block; background-color: #8B6B4A; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold;">
+            Request Cancellation
+          </a>
+        </div>
+
+        <div style="text-align: center; margin-top: 16px;">
+          <a href="${escapeHtml(orderHistoryUrl)}"
+             style="display: inline-block; background-color: #ffffff; color: #8B6B4A; border: 1px solid #8B6B4A; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold;">
+            View Order History
+          </a>
+        </div>
+
+      </div>
+
+      <p style="text-align: center; margin-top: 28px;">
+        Thank you for shopping with King's Soap!
+      </p>
+
     </div>
   `;
 
