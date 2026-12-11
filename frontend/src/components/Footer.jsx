@@ -20,7 +20,13 @@ function Footer() {
         Contact Us
       </h2>
       <div className="flex justify-center gap-10 md:gap-12 text-lg md:text-2xl">
-        <a href="https://maps.google.com/maps?q=Sacramento+CA" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://www.google.com/maps/@38.4900,-121.4600,12z"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View South Sacramento pickup area"
+          title="South Sacramento, CA"
+        >
           <FaMapMarkerAlt />
         </a>
 

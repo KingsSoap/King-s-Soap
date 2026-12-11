@@ -137,46 +137,202 @@ export const sendOrderAcceptedEmail = async ({
   orderId,
   totalAmount,
   isPickup = false,
-  trackingNumber,
+  orderItems = [],
+  subtotal = 0,
+  salesTax = 0,
+  shippingCost = 0,
+  discountAmount = 0,
 }) => {
   if (!customerEmail) return;
 
-  const fulfillment = isPickup ? "Local Pickup" : "Standard Shipping";
-  const trackingDetails =
-    !isPickup && trackingNumber
-      ? `\nTracking Number: ${trackingNumber}`
-      : "";
+  const clientUrl = process.env.CLIENT_URL?.replace(/\/+$/, "");
+
+  if (!clientUrl) {
+    throw new Error("CLIENT_URL is not configured.");
+  }
+
+  const orderHistoryUrl = `${clientUrl}/orderHistory`;
+
+  const fulfillment = isPickup
+    ? "Local Pickup"
+    : "Standard Shipping";
+
+  const fulfillmentMessage = isPickup
+    ? "You will receive another notification when your order is ready for pickup."
+    : "You will receive another notification when your order has shipped.";
+
+  const formatPrice = (amount) =>
+    `$${Number(amount || 0).toFixed(2)}`;
+
+  // Prevent customer and product information from being interpreted as HTML
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const itemRows = orderItems
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding: 12px 0; border-bottom: 1px solid #eaeaea;">
+            ${escapeHtml(item.product_name)}
+          </td>
+          <td style="padding: 12px 8px; text-align: center; border-bottom: 1px solid #eaeaea;">
+            ${escapeHtml(item.quantity)}
+          </td>
+          <td style="padding: 12px 0; text-align: right; border-bottom: 1px solid #eaeaea;">
+            ${formatPrice(Number(item.unit_price) * Number(item.quantity))}
+          </td>
+        </tr>
+      `
+    )
+    .join("");
+
+  const textItems = orderItems
+    .map(
+      (item) =>
+        `${item.product_name} x ${item.quantity}: ${formatPrice(
+          Number(item.unit_price) * Number(item.quantity)
+        )}`
+    )
+    .join("\n");
+
   const subject = `King's Soap: Order Accepted (#${orderId.slice(0, 8)})`;
+
   const textContent = `Hello ${customerName},
 
-Your order with King's Soap has been accepted for fulfillment.
+Your order from King's Soap has been accepted and is being prepared for fulfillment.
 
 Order ID: ${orderId}
-Total: $${Number(totalAmount || 0).toFixed(2)}
-Fulfillment: ${fulfillment}${trackingDetails}
+Fulfillment: ${fulfillment}
 
-Your payment has been captured. Thank you for shopping with King's Soap!
+Order Details:
+${textItems}
 
-King's Soap`;
+Subtotal: ${formatPrice(subtotal)}
+${discountAmount > 0 ? `Discount: -${formatPrice(discountAmount)}\n` : ""}Sales Tax: ${formatPrice(salesTax)}
+${isPickup ? "Local Pickup: Free" : `Shipping: ${formatPrice(shippingCost)}`}
+
+Total Paid: ${formatPrice(totalAmount)}
+
+Your payment has been successfully captured. ${fulfillmentMessage}
+
+View Order History:
+${orderHistoryUrl}
+
+Thank you for shopping with King's Soap!`;
 
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
-      <h2 style="color: #2b2d42; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">Order Accepted!</h2>
-      <p>Hello <strong>${customerName}</strong>,</p>
-      <p>Your order with King's Soap has been accepted for fulfillment.</p>
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #ffffff; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
 
-      <div style="background-color: #f7fafc; padding: 16px; border-radius: 6px; margin: 16px 0;">
-        <p style="margin: 4px 0;"><strong>Order ID:</strong> ${orderId}</p>
-        <p style="margin: 4px 0;"><strong>Total:</strong> $${Number(totalAmount || 0).toFixed(2)}</p>
-        <p style="margin: 4px 0;"><strong>Fulfillment:</strong> ${fulfillment}</p>
-        ${
-          !isPickup && trackingNumber
-            ? `<p style="margin: 4px 0;"><strong>Tracking Number:</strong> ${trackingNumber}</p>`
-            : ""
-        }
+      <h2 style="color: #8B6B4A; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">
+        Your Order Has Been Accepted!
+      </h2>
+
+      <p>Hello <strong>${escapeHtml(customerName)}</strong>,</p>
+
+      <p>
+        Your order from King's Soap has been accepted and is being prepared for fulfillment.
+      </p>
+
+      <div style="margin: 20px 0;">
+        <p style="margin: 4px 0;">
+          <strong>Order ID:</strong> ${escapeHtml(orderId)}
+        </p>
+        <p style="margin: 4px 0;">
+          <strong>Fulfillment:</strong> ${fulfillment}
+        </p>
       </div>
 
-      <p>Your payment has been captured. Thank you for shopping with King's Soap!</p>
+      <h3 style="color: #8B6B4A; margin-top: 24px;">
+        Order Details
+      </h3>
+
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 8px 0; border-bottom: 2px solid #eaeaea;">
+              Product
+            </th>
+            <th style="text-align: center; padding: 8px; border-bottom: 2px solid #eaeaea;">
+              Qty
+            </th>
+            <th style="text-align: right; padding: 8px 0; border-bottom: 2px solid #eaeaea;">
+              Price
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          ${itemRows}
+        </tbody>
+      </table>
+
+      <table style="width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px;">
+        <tr>
+          <td style="padding: 6px 0;">Subtotal</td>
+          <td style="text-align: right;">
+            ${formatPrice(subtotal)}
+          </td>
+        </tr>
+
+        ${
+          discountAmount > 0
+            ? `
+              <tr>
+                <td style="padding: 6px 0;">Discount</td>
+                <td style="text-align: right;">
+                  -${formatPrice(discountAmount)}
+                </td>
+              </tr>
+            `
+            : ""
+        }
+
+        <tr>
+          <td style="padding: 6px 0;">Sales Tax</td>
+          <td style="text-align: right;">
+            ${formatPrice(salesTax)}
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding: 6px 0;">
+            ${isPickup ? "Local Pickup" : "Shipping"}
+          </td>
+          <td style="text-align: right;">
+            ${isPickup ? "Free" : formatPrice(shippingCost)}
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding: 14px 0; border-top: 1px solid #dddddd; font-size: 18px; font-weight: bold; color: #8B6B4A;">
+            Total Paid
+          </td>
+          <td style="text-align: right; border-top: 1px solid #dddddd; font-size: 20px; font-weight: bold; color: #8B6B4A;">
+            ${formatPrice(totalAmount)}
+          </td>
+        </tr>
+      </table>
+
+      <p>
+        Your payment has been successfully captured.
+        ${fulfillmentMessage}
+      </p>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${escapeHtml(orderHistoryUrl)}"
+           style="display: inline-block; background-color: #8B6B4A; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold;">
+          View Order History
+        </a>
+      </div>
+
+      <p style="text-align: center;">
+        Thank you for shopping with King's Soap!
+      </p>
+
     </div>
   `;
 
@@ -187,7 +343,6 @@ King's Soap`;
     textContent,
   });
 };
-
 
 /**
  * Send cancellation request notification to the store administrator
@@ -228,24 +383,102 @@ Please review this order in your Admin Orders dashboard and approve or cancel th
 /**
  * Send cancellation notice to the customer
  */
-export const sendOrderCancelledEmail = async ({ customerEmail, customerName = "Customer", orderId }) => {
+export const sendOrderCancelledEmail = async ({
+  customerEmail,
+  customerName = "Customer",
+  orderId,
+  isPickup = false,
+  paymentOutcome,
+}) => {
   if (!customerEmail) return;
 
-  const subject = `King's Soap: Order Cancelled (#${orderId.slice(0, 8)})`;
+  const clientUrl = process.env.CLIENT_URL?.replace(/\/+$/, "");
+
+  if (!clientUrl) {
+    throw new Error("CLIENT_URL is not configured.");
+  }
+
+  const orderHistoryUrl = `${clientUrl}/orderHistory`;
+
+  const fulfillment = isPickup
+    ? "Local Pickup"
+    : "Standard Shipping";
+
+  const paymentMessage =
+    paymentOutcome === "refunded"
+      ? "Your payment has been refunded to your original payment method."
+      : paymentOutcome === "authorization_released"
+        ? "Your payment authorization has been released, and you will not be charged."
+        : paymentOutcome === "no_payment"
+          ? "No payment was collected for this order."
+          : "";
+
+  // Prevent customer information from being interpreted as HTML
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const subject =
+    `King's Soap: Order Cancelled (#${orderId.slice(0, 8)})`;
+
   const textContent = `Hello ${customerName},
 
-Your order #${orderId} with King's Soap has been cancelled. Any pre-authorization hold on your payment method has been released and you will not be charged.
+Your order from King's Soap has been cancelled and will no longer be processed for fulfillment.
 
-Thank you,
-King's Soap`;
+Order ID: ${orderId}
+Fulfillment: ${fulfillment}
+
+${paymentMessage ? `${paymentMessage}\n\n` : ""}If you have any questions or concerns regarding your cancellation, please contact us directly.
+
+View Order History:
+${orderHistoryUrl}
+
+Thank you for shopping with King's Soap!`;
 
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <h2>Order Cancelled</h2>
-      <p>Hello <strong>${customerName}</strong>,</p>
-      <p>Your order <strong>#${orderId}</strong> has been cancelled. Any pre-authorization hold on your payment method has been released and you will not be charged.</p>
-      <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-      <p style="font-size: 12px; color: #888;">King's Soap</p>
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #ffffff; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
+
+      <h2 style="color: #8B6B4A; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">
+        Your Order Has Been Cancelled
+      </h2>
+
+      <p>Hello <strong>${escapeHtml(customerName)}</strong>,</p>
+
+      <p>
+        Your order from King's Soap has been cancelled and will no longer be processed for fulfillment.
+      </p>
+
+      <div style="margin: 20px 0;">
+        <p style="margin: 4px 0;">
+          <strong>Order ID:</strong> ${escapeHtml(orderId)}
+        </p>
+
+        <p style="margin: 4px 0;">
+          <strong>Fulfillment:</strong> ${fulfillment}
+        </p>
+      </div>
+
+      ${paymentMessage ? `<p>${paymentMessage}</p>` : ""}
+
+      <p>
+        If you have any questions or concerns regarding your cancellation, please contact us directly.
+      </p>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${escapeHtml(orderHistoryUrl)}"
+           style="display: inline-block; background-color: #8B6B4A; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold;">
+          View Order History
+        </a>
+      </div>
+
+      <p style="text-align: center;">
+        Thank you for shopping with King's Soap!
+      </p>
+
     </div>
   `;
 
@@ -257,6 +490,103 @@ King's Soap`;
   });
 };
 
+/**
+ * Send a cancellation without refund notice to the customer
+ */
+export const sendOrderCancelledWithoutRefundEmail = async ({
+  customerEmail,
+  customerName = "Customer",
+  orderId,
+  isPickup = false,
+}) => {
+  if (!customerEmail) return;
+
+  const clientUrl = process.env.CLIENT_URL?.replace(/\/+$/, "");
+
+  if (!clientUrl) {
+    throw new Error("CLIENT_URL is not configured.");
+  }
+
+  const orderHistoryUrl = `${clientUrl}/orderHistory`;
+
+  const fulfillment = isPickup
+    ? "Local Pickup"
+    : "Standard Shipping";
+
+  // Prevent customer information from being interpreted as HTML
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const subject =
+    `King's Soap: Order Cancelled Without Refund (#${orderId.slice(0, 8)})`;
+
+  const textContent = `Hello ${customerName},
+
+Your order from King's Soap has been cancelled without a refund and will no longer be processed for fulfillment.
+
+Order ID: ${orderId}
+Fulfillment: ${fulfillment}
+
+If you have any questions or concerns regarding your cancellation, please contact us directly.
+
+View Order History:
+${orderHistoryUrl}
+
+Thank you for shopping with King's Soap!`;
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #ffffff; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
+
+      <h2 style="color: #8B6B4A; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">
+        Your Order Has Been Cancelled
+      </h2>
+
+      <p>Hello <strong>${escapeHtml(customerName)}</strong>,</p>
+
+      <p>
+        Your order from King's Soap has been cancelled without a refund and will no longer be processed for fulfillment.
+      </p>
+
+      <div style="margin: 20px 0;">
+        <p style="margin: 4px 0;">
+          <strong>Order ID:</strong> ${escapeHtml(orderId)}
+        </p>
+
+        <p style="margin: 4px 0;">
+          <strong>Fulfillment:</strong> ${fulfillment}
+        </p>
+      </div>
+
+      <p>
+        If you have any questions or concerns regarding your cancellation, please contact us directly.
+      </p>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${escapeHtml(orderHistoryUrl)}"
+           style="display: inline-block; background-color: #8B6B4A; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold;">
+          View Order History
+        </a>
+      </div>
+
+      <p style="text-align: center;">
+        Thank you for shopping with King's Soap!
+      </p>
+
+    </div>
+  `;
+
+  return sendBrevoEmail({
+    to: [{ email: customerEmail, name: customerName }],
+    subject,
+    htmlContent,
+    textContent,
+  });
+};
 
 /**
  * Send a shipping notification to the customer

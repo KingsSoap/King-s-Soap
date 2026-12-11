@@ -7,6 +7,7 @@ import {
   sendCancellationRequestToAdmin,
   sendOrderAcceptedEmail,
   sendOrderCancelledEmail,
+  sendOrderCancelledWithoutRefundEmail,
   sendOrderShippedEmail,
 } from "../services/emailService.js";
 
@@ -812,13 +813,40 @@ export const acceptOrder = async (req, res) => {
       try {
         const customerName = await getOrderCustomerName(order);
 
+        // Retrieve the products purchased in this order
+        const { data: orderItems, error: itemsError } = await supabase
+          .from("order_items")
+          .select("product_name, quantity, unit_price")
+          .eq("order_id", orderId)
+          .order("id", { ascending: true });
+
+        if (itemsError) {
+          throw new Error("Could not retrieve order items for acceptance email.");
+        }
+
+        // Retrieve the original Stripe Checkout session
+        const checkoutSession = await stripe.checkout.sessions.retrieve(
+          order.stripe_session_id
+        );
+
+        // Convert Stripe amounts from cents to dollars
+        const subtotal = (checkoutSession.amount_subtotal ?? 0) / 100;
+        const salesTax = (checkoutSession.total_details?.amount_tax ?? 0) / 100;
+        const shippingCost = (checkoutSession.total_details?.amount_shipping ?? 0) / 100;
+        const discountAmount = (checkoutSession.total_details?.amount_discount ?? 0) / 100;
+        const totalPaid = checkoutSession.amount_total / 100;
+
         const emailResult = await sendOrderAcceptedEmail({
           customerEmail: order.customer_email,
           customerName,
           orderId,
-          totalAmount: order.total_amount,
+          totalAmount: totalPaid,
           isPickup,
-          trackingNumber,
+          orderItems,
+          subtotal,
+          salesTax,
+          shippingCost,
+          discountAmount,
         });
 
         if (emailResult?.success !== true) {
@@ -991,12 +1019,20 @@ export const declineOrder = async (req, res) => {
       });
 }
 
-    // 1. Cancel Stripe PaymentIntent authorization hold (or refund if already captured)
-    if (order.stripe_payment_intent_id) {
-      try {
-        const paymentIntent = await stripe.paymentIntents.retrieve(order.stripe_payment_intent_id);
+    // Track the payment outcome for the cancellation email
+let paymentOutcome =
+  Number(order.total_amount) === 0 ? "no_payment" : null;
+
+// 1. Cancel Stripe PaymentIntent authorization hold (or refund if already captured)
+if (order.stripe_payment_intent_id) {
+  try {
+    const paymentIntent = await stripe.paymentIntents.retrieve(order.stripe_payment_intent_id);
         if (paymentIntent.status === "requires_capture") {
           await stripe.paymentIntents.cancel(order.stripe_payment_intent_id);
+          
+          paymentOutcome = "authorization_released";
+
+          
           console.log(`Payment authorization hold cancelled for order ${orderId}`);
         } else if (paymentIntent.status === "succeeded") {
         const refund = await stripe.refunds.create(
@@ -1014,6 +1050,9 @@ export const declineOrder = async (req, res) => {
             message: "Refund has not completed. Check Stripe before proceeding.",
           });
         }
+
+        paymentOutcome = "refunded";
+
 
         console.log(`Stripe refund issued for order ${orderId}`);
 
@@ -1063,15 +1102,17 @@ export const declineOrder = async (req, res) => {
     }
 
     // 4. Notify customer of cancellation
-    if (order.customer_email) {
-      try {
-        const customerName = await getOrderCustomerName(order);
+if (order.customer_email) {
+  try {
+    const customerName = await getOrderCustomerName(order);
 
-        const emailResult = await sendOrderCancelledEmail({
-          customerEmail: order.customer_email,
-          customerName,
-          orderId,
-        });
+    const emailResult = await sendOrderCancelledEmail({
+      customerEmail: order.customer_email,
+      customerName,
+      orderId,
+      isPickup: order.fulfillment_type === "pickup",
+      paymentOutcome,
+    });
 
         if (emailResult?.success !== true) {
           console.error(
@@ -1098,6 +1139,143 @@ export const declineOrder = async (req, res) => {
     });
   }
 };
+
+
+/**
+ * Cancel an order without issuing a refund
+ * and notify the customer.
+ */
+export const cancelOrderWithoutRefund = async (req, res) => {
+  try {
+    const { id: orderId } = req.params;
+
+    if (!orderId) {
+      return res.status(400).json({
+        success: false,
+        message: "Order ID is required.",
+      });
+    }
+
+    // Retrieve the order from Supabase
+    const { data: order, error: fetchError } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("id", orderId)
+      .single();
+
+    if (fetchError || !order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    // Preserve the existing cancellation eligibility rules
+    const cancellableStatuses = [
+      "accepted",
+      "postage_ready",
+      "ready_to_ship",
+      "ready_for_pickup",
+      "cancel_requested",
+    ];
+
+    if (!cancellableStatuses.includes(order.status)) {
+      return res.status(400).json({
+        success: false,
+        message: "This order cannot be cancelled from its current status.",
+      });
+    }
+
+    // Verify that payment was captured before cancelling without a refund
+    if (Number(order.total_amount) > 0) {
+      if (!order.stripe_payment_intent_id) {
+        return res.status(400).json({
+          success: false,
+          message: "This order does not have a valid payment reference.",
+        });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.retrieve(
+        order.stripe_payment_intent_id
+      );
+
+      if (paymentIntent.status !== "succeeded") {
+        return res.status(400).json({
+          success: false,
+          message: "Payment must be captured before cancelling without a refund.",
+        });
+      }
+    }
+
+    // Update the order status without issuing a refund
+    const { data: updatedOrder, error: updateError } = await supabase
+      .from("orders")
+      .update({ status: "cancelled_no_refund" })
+      .eq("id", orderId)
+      .eq("status", order.status)
+      .select("status")
+      .single();
+
+    if (updateError || !updatedOrder) {
+      return res.status(409).json({
+        success: false,
+        message: "Unable to cancel the order. Refresh and try again.",
+      });
+    }
+
+    // Notify the customer after successful cancellation
+    let emailSent = false;
+
+    if (order.customer_email) {
+      try {
+        const customerName = await getOrderCustomerName(order);
+
+        const emailResult =
+          await sendOrderCancelledWithoutRefundEmail({
+            customerEmail: order.customer_email,
+            customerName,
+            orderId,
+            isPickup: order.fulfillment_type === "pickup",
+          });
+
+        emailSent = emailResult?.success === true;
+
+        if (!emailSent) {
+          console.error(
+            `Brevo did not accept the cancellation without refund email for order ${orderId}.`
+          );
+        }
+      } catch (emailError) {
+        console.error(
+          `Failed to send cancellation without refund email for order ${orderId}:`,
+          emailError
+        );
+      }
+    }
+
+    console.log(
+      `Order ${orderId} successfully cancelled without refund.`
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: emailSent
+        ? "Order cancelled without refund and customer notified."
+        : "Order cancelled without refund, but the notification email was not confirmed.",
+      orderId,
+      status: updatedOrder.status,
+      emailSent,
+    });
+  } catch (error) {
+    console.error("Error cancelling order without refund:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to cancel order without refund.",
+    });
+  }
+};
+
 
 /**
  * Customer requests cancellation while order is on_hold.

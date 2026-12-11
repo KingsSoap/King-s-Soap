@@ -310,78 +310,92 @@ if (
     }
   };
 
-  // Change only the status.
-  // Do not call Stripe or issue a refund.
-  const handleCancelWithoutRefund =
-    async () => {
-      if (
-        !order ||
-        !cancellableStatuses.includes(
-          order.status
-        )
-      ) {
-        setError(
-          "This order cannot be cancelled from its current status."
-        );
-        return;
-      }
+ // Cancel without issuing a refund and notify the customer
+// through the backend
+const handleCancelWithoutRefund = async () => {
+  if (
+    !order ||
+    !cancellableStatuses.includes(order.status)
+  ) {
+    setError(
+      "This order cannot be cancelled from its current status."
+    );
+    return;
+  }
 
-      const confirmed = window.confirm(
-        "Cancel this order without issuing a refund?"
+  // Require an authenticated session
+  if (!session?.access_token) {
+    setError(
+      "You must be logged in to update an order."
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Cancel this order without issuing a refund?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  setUpdatingStatus(true);
+  setError("");
+
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/checkout/orders/${order.order_id}/cancel-no-refund`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      }
+    );
+
+    // Safely handle JSON and non-JSON responses
+    const contentType = response.headers.get("content-type");
+
+    const result = contentType?.includes("application/json")
+      ? await response.json()
+      : {
+          message: `Backend returned ${response.status}.`,
+        };
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Unable to cancel the order."
       );
+    }
 
-      if (!confirmed) {
-        return;
-      }
+    // Update the displayed order status
+    setOrder((currentOrder) => ({
+      ...currentOrder,
+      status: result.status,
+    }));
 
-      setUpdatingStatus(true);
-      setError("");
+    setSelectedStatus("");
 
-      try {
-        const {
-          data,
-          error: updateError,
-        } = await supabase
-          .from("orders")
-          .update({
-            status:
-              "cancelled_no_refund",
-          })
-          .eq("id", order.order_id)
-          .in(
-            "status",
-            cancellableStatuses
-          )
-          .select("status")
-          .single();
+    // Notify the admin if the email was unsuccessful
+    if (!result.emailSent) {
+      window.alert(result.message);
+    }
+  } catch (updateError) {
+    console.error(
+      "Error cancelling order without refund:",
+      updateError
+    );
 
-        if (updateError) {
-          throw updateError;
-        }
+    const errorMessage =
+      updateError.message ||
+      "The order could not be cancelled.";
 
-        setOrder((currentOrder) => ({
-          ...currentOrder,
-          status: data.status,
-        }));
-
-        setSelectedStatus("");
-      } catch (updateError) {
-        console.error(
-          "Error cancelling order:",
-          updateError
-        );
-
-        const errorMessage =
-          updateError.message ||
-          "The order status could not be updated.";
-
-        window.alert(errorMessage);
-        setError(errorMessage);
-      } finally {
-        setUpdatingStatus(false);
-      }
-    };
-
+    window.alert(errorMessage);
+    setError(errorMessage);
+  } finally {
+    setUpdatingStatus(false);
+  }
+};
   // Update an order to its next valid status
   const handleStatusUpdate = async () => {
     if (!order || !selectedStatus) {

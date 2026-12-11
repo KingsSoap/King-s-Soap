@@ -46,8 +46,39 @@ const About = () => {
     </div>
   </div>
 
-  <div className="max-w-7xl mx-auto px-6">
-      <h1 className="text-3xl md:text-4xl text-white font-serif text-center">
+  <div className="max-w-7xl mx-auto px-6 mb-15 md:mb-30">
+  <h1 className="text-3xl md:text-4xl text-white font-serif text-center">
+    Business Hours
+  </h1>
+
+  <div className="w-full flex items-center justify-center mt-3">
+    <p className="text-base md:text-xl text-white font-[Inria_Serif] text-center max-w-3xl leading-relaxed">
+      King's Soap is closed on Sundays. Orders may still be placed
+      through our website, but order processing, shipping, local pickup,
+      and customer inquiries will resume on Monday.
+    </p>
+  </div>
+</div>
+
+
+  <div className="max-w-7xl mx-auto px-6 mb-15 md:mb-30">
+  <h1 className="text-3xl md:text-4xl text-white font-serif text-center">
+    Local Pickup
+  </h1>
+
+  <div className="w-full flex items-center justify-center mt-3">
+    <p className="text-base md:text-xl text-white font-[Inria_Serif] text-center max-w-3xl leading-relaxed">
+      We offer free, contactless local pickup in South Sacramento, CA.
+      The exact pickup address and scheduling instructions will be
+      provided by email once your order is ready for pickup.
+    </p>
+  </div>
+</div>
+
+
+
+<div className="max-w-7xl mx-auto px-6">
+    <h1 className="text-3xl md:text-4xl text-white font-serif text-center">
       Contact Me
     </h1>
     <div className="w-full flex flex-col items-center justify-center gap-4 mt-3 md:mt-6 pb-15 md:flex-row md:gap-0 md:pb-30">
