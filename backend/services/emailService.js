@@ -128,6 +128,66 @@ King's Soap`;
   });
 };
 
+/**
+ * Send an order acceptance email to the customer
+ */
+export const sendOrderAcceptedEmail = async ({
+  customerEmail,
+  customerName = "Customer",
+  orderId,
+  totalAmount,
+  isPickup = false,
+  trackingNumber,
+}) => {
+  if (!customerEmail) return;
+
+  const fulfillment = isPickup ? "Local Pickup" : "Standard Shipping";
+  const trackingDetails =
+    !isPickup && trackingNumber
+      ? `\nTracking Number: ${trackingNumber}`
+      : "";
+  const subject = `King's Soap: Order Accepted (#${orderId.slice(0, 8)})`;
+  const textContent = `Hello ${customerName},
+
+Your order with King's Soap has been accepted for fulfillment.
+
+Order ID: ${orderId}
+Total: $${Number(totalAmount || 0).toFixed(2)}
+Fulfillment: ${fulfillment}${trackingDetails}
+
+Your payment has been captured. Thank you for shopping with King's Soap!
+
+King's Soap`;
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
+      <h2 style="color: #2b2d42; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">Order Accepted!</h2>
+      <p>Hello <strong>${customerName}</strong>,</p>
+      <p>Your order with King's Soap has been accepted for fulfillment.</p>
+
+      <div style="background-color: #f7fafc; padding: 16px; border-radius: 6px; margin: 16px 0;">
+        <p style="margin: 4px 0;"><strong>Order ID:</strong> ${orderId}</p>
+        <p style="margin: 4px 0;"><strong>Total:</strong> $${Number(totalAmount || 0).toFixed(2)}</p>
+        <p style="margin: 4px 0;"><strong>Fulfillment:</strong> ${fulfillment}</p>
+        ${
+          !isPickup && trackingNumber
+            ? `<p style="margin: 4px 0;"><strong>Tracking Number:</strong> ${trackingNumber}</p>`
+            : ""
+        }
+      </div>
+
+      <p>Your payment has been captured. Thank you for shopping with King's Soap!</p>
+    </div>
+  `;
+
+  return sendBrevoEmail({
+    to: [{ email: customerEmail, name: customerName }],
+    subject,
+    htmlContent,
+    textContent,
+  });
+};
+
 
 /**
  * Send cancellation request notification to the store administrator
@@ -186,6 +246,71 @@ King's Soap`;
       <p>Your order <strong>#${orderId}</strong> has been cancelled. Any pre-authorization hold on your payment method has been released and you will not be charged.</p>
       <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
       <p style="font-size: 12px; color: #888;">King's Soap</p>
+    </div>
+  `;
+
+  return sendBrevoEmail({
+    to: [{ email: customerEmail, name: customerName }],
+    subject,
+    htmlContent,
+    textContent,
+  });
+};
+
+
+/**
+ * Send a shipping notification to the customer
+ */
+export const sendOrderShippedEmail = async ({
+  customerEmail,
+  customerName = "Customer",
+  orderId,
+  trackingNumber,
+}) => {
+  if (!customerEmail) return;
+
+  const trackingUrl =
+    `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(trackingNumber || "")}`;
+
+  const subject =
+    `King's Soap: Order Shipped (#${orderId.slice(0, 8)})`;
+
+  const textContent = `Hello ${customerName},
+
+Great news! Your order from King's Soap has been shipped and is on its way to you.
+
+Order ID: ${orderId}
+${trackingNumber ? `Tracking Number: ${trackingNumber}
+Track your package: ${trackingUrl}` : ""}
+
+Thank you for shopping with King's Soap!`;
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;">
+      <h2 style="color: #2b2d42; border-bottom: 2px solid #eaeaea; padding-bottom: 8px;">
+        Your Order Has Shipped!
+      </h2>
+
+      <p>Hello <strong>${customerName}</strong>,</p>
+
+      <p>Great news! Your order from King's Soap has been shipped and is on its way to you.</p>
+
+      <div style="background-color: #f7fafc; padding: 16px; border-radius: 6px; margin: 16px 0;">
+        <p><strong>Order ID:</strong> ${orderId}</p>
+
+        ${trackingNumber ? `
+          <p><strong>Carrier:</strong> USPS</p>
+          <p><strong>Tracking Number:</strong> ${trackingNumber}</p>
+        ` : ""}
+      </div>
+
+      ${trackingNumber ? `
+        <a href="${trackingUrl}" style="display: inline-block; background-color: #8B6B4A; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold;">
+          Track Your Package
+        </a>
+      ` : ""}
+
+      <p>Thank you for shopping with King's Soap!</p>
     </div>
   `;
 

@@ -120,9 +120,13 @@ const OrderHistory = () => {
     return new Date(dateString).toLocaleDateString("en-US", options);
   };
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case "on_hold":
+  const getStatusBadge = (status, fulfillmentType) => {
+  if (status === "fulfilled" && fulfillmentType === "shipping") {
+    status = "shipped";
+  }
+
+  switch (status) {
+    case "on_hold":
         return (
           <span className="inline-flex items-center rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-200">
             On Hold
@@ -363,7 +367,7 @@ const OrderHistory = () => {
                     </div>
 
                     <div className="mt-3 self-start md:self-end">
-                      {getStatusBadge(order.status)}
+                      {getStatusBadge(order.status, order.fulfillment_type)}
                     </div>
 
                     {/* Cancellation action button (only visible for on_hold status) */}
