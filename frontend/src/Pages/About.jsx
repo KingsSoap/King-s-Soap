@@ -24,8 +24,7 @@ const About = () => {
     </h1>
     <div className="w-full flex items-center justify-center mt-3">
       <p className="text-base md:text-xl text-white font-[Inria_Serif] text-center max-w-3xl leading-relaxed">
-        Founded in 2016, King’s Soap is a family-owned business creating carefully formulated, handcrafted soaps in small batches. 
-        We offer a range of options, including all-natural and organic selections, and avoid harsh chemicals in every bar. 
+        Founded in 2016, King’s Soap is a family-owned business creating carefully formulated, handcrafted soaps in small batches. We offer a variety of options, including natural and organic selections, and choose each ingredient to create thoughtfully crafted bars for everyday use.
       </p>
     </div>
     <div className="w-full mt-6 leading-none">
