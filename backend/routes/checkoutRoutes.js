@@ -5,6 +5,7 @@ import {
   createCheckoutSession,
   acceptOrder,
   declineOrder,
+  cancelOrderWithoutRefund,
   requestCancelOrder,
   getOrderBySession,
   markOrderShipped,
@@ -76,6 +77,14 @@ router.post("/orders/:id/mark-shipped", requireAuth, requireAdmin, markOrderShip
 router.post("/orders/:id/decline", requireAuth, requireAdmin, declineOrder);
 router.post("/orders/:id/cancel", requireAuth, requireAdmin, declineOrder);
 
+// Cancel an order without issuing a refund and notify the customer
+router.post(
+  "/orders/:id/cancel-no-refund",
+  requireAuth,
+  requireAdmin,
+  cancelOrderWithoutRefund
+  );
+  
 /**
  * Customer cancellation request while order is on hold (notifies store admin).
  */

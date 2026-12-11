@@ -91,9 +91,9 @@ function AdminDiscounts() {
             {loading && <p className="w-full py-10 text-center text-sm md:text-base text-white">Loading discounts...</p>}
 
             {!loading && !fetchError && discounts.length === 0 && (
-                <p className="w-full py-10 text-center text-sm md:text-base text-white">
+                <div className="p-8 md:p-12 text-center text-white/80 font-serif italic text-base md:text-xl md:border md:border-white/20 rounded-xl bg-black/10">
                     No discounts found. Click the + to get started.
-                </p>
+                </div>
             )}
 
             {/* Show active discounts first and inactive discounts at the bottom. */}
